@@ -43,7 +43,9 @@ import { z } from "zod";
 
 const storageKey = "uenroll.savedSchedule.v1";
 const storagePrefix = "uenroll.savedSchedule.v2.";
+const snapshotVersion = 2;
 const savedSchedule = z.object({
+  version: z.literal(snapshotVersion).default(snapshotVersion),
   term: z.string().min(1),
   selected: z.record(z.string(), z.array(z.string())),
   updatedAt: z.iso.datetime(),
@@ -276,7 +278,12 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
 
   function save() {
     if (!hash || !selected || saved) return;
-    const snapshot = { term, selected, updatedAt: new Date().toISOString() };
+    const snapshot: Snapshot = {
+      version: snapshotVersion,
+      term,
+      selected,
+      updatedAt: new Date().toISOString(),
+    };
     try {
       localStorage.setItem(storagePrefix + hash, JSON.stringify(snapshot));
       setRecords(readSchedules());
