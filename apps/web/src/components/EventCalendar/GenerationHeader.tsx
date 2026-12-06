@@ -167,20 +167,22 @@ export function GenerationHeader() {
             isGenerationMode ? "visible opacity-100" : "invisible opacity-0"
           }`}
         >
-          <div className="flex h-11 items-center overflow-hidden rounded-md border bg-background shadow-sm">
+          <div className="grid h-11 grid-cols-[2.75rem_auto_2.75rem] items-stretch overflow-hidden rounded-md border bg-background shadow-sm">
             <Button
               disabled={!isGenerationMode || noSchedules}
-              className="h-11 w-9 shrink-0 rounded-none border-0 border-r px-0"
+              size="icon"
+              className="size-full rounded-none border-0"
               variant="ghost"
               onClick={handlePrevious}
             >
               <ChevronLeft className="size-4" />
             </Button>
 
-            <div className="flex h-11 items-center">
+            <div className="flex items-stretch border-x text-sm tabular-nums">
               <Input
                 onChange={handleInputChange}
-                className="h-11 w-[140px] rounded-none border-0 text-center text-sm"
+                className={`h-full rounded-none border-0 text-center text-sm shadow-none focus-visible:ring-inset ${noSchedules ? "w-32" : "w-20 sm:w-28"}`}
+                aria-label={t("scheduleGeneration.number")}
                 disabled={!isGenerationMode || noSchedules}
                 value={
                   noSchedules
@@ -196,7 +198,7 @@ export function GenerationHeader() {
               />
 
               {!noSchedules && (
-                <span className="flex h-11 items-center border-l px-3 text-sm text-muted-foreground">
+                <span className="flex items-center border-l px-3 whitespace-nowrap">
                   {t("scheduleGeneration.of")} {schedules.length}
                 </span>
               )}
@@ -204,7 +206,8 @@ export function GenerationHeader() {
 
             <Button
               disabled={!isGenerationMode || noSchedules}
-              className="h-11 w-9 shrink-0 rounded-none border-0 border-l px-0"
+              size="icon"
+              className="size-full rounded-none border-0"
               variant="ghost"
               onClick={handleNext}
             >

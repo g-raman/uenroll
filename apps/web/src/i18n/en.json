@@ -11,7 +11,8 @@
     "on": "Schedule Generation on",
     "noResults": "No schedule",
     "noSchedules": "No schedules found",
-    "of": "Schedule of ",
+    "of": "of",
+    "number": "Schedule number",
     "tooltip": {
       "on": "Switch back to manual section selection",
       "off": "Automatically generate all possible schedules"
