@@ -362,11 +362,11 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
           </AlertDialogContent>
         </AlertDialog>
       )}
-      <div className="ml-auto flex max-w-full min-w-0 items-center gap-2">
+      <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap @min-[56rem]/calendar:ml-auto @min-[56rem]/calendar:w-auto">
         {savedEntries.length > 0 && (
           <Tooltip>
             <TooltipTrigger
-              className="-mr-2 inline-flex h-10 shrink-0 items-center justify-center rounded-sm px-1.5 focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-sm px-1.5 focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={t(
                 saved ? "savedSchedule.refresh" : "savedSchedule.info",
               )}
@@ -409,7 +409,7 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
           </Tooltip>
         )}
         {savedEntries.length > 0 && (
-          <InputGroup className="h-10 w-56">
+          <InputGroup className="h-10 flex-1 @min-[56rem]/calendar:w-56 @min-[56rem]/calendar:flex-initial">
             {saved && (
               <ScheduleNameInput
                 key={hash}
@@ -465,6 +465,7 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
         <Button
           variant="outline"
           size="icon-lg"
+          className={savedEntries.length ? undefined : "max-sm:w-full"}
           aria-label={t("savedSchedule.save")}
           aria-pressed={Boolean(saved)}
           title={t(saved ? "savedSchedule.unsave" : "savedSchedule.save")}
@@ -475,6 +476,9 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
             aria-hidden="true"
             className={saved ? "fill-yellow-400 text-yellow-500" : undefined}
           />
+          {!savedEntries.length && (
+            <span className="sm:hidden">{t("savedSchedule.save")}</span>
+          )}
         </Button>
         {children}
       </div>

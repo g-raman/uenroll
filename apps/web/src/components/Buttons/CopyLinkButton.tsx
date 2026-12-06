@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useDataParam } from "@/hooks/useDataParam";
 import { useTermParam } from "@/hooks/useTermParam";
 import { parseAsSelectedSessions } from "@/hooks/utils";
@@ -17,6 +18,7 @@ import React, { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 export const CopyLinkButton = () => {
+  const { t } = useTranslation();
   const [isCopied, setIsCopied] = useState(false);
   const [selectedTerm] = useTermParam();
   const [data] = useDataParam();
@@ -68,9 +70,10 @@ export const CopyLinkButton = () => {
       <TooltipTrigger
         render={
           <Button
-            className="cursor-pointer"
             variant="outline"
             size="icon-lg"
+            className="w-full cursor-pointer gap-2 sm:w-10"
+            aria-label={t("calendar.copyLink")}
             disabled={
               (isGenerationMode && schedules.length === 0) ||
               (!isGenerationMode && !hasAnySelectedSessions)
@@ -82,6 +85,7 @@ export const CopyLinkButton = () => {
             ) : (
               <Link className="size-4" />
             )}
+            <span className="sm:hidden">{t("calendar.copyLink")}</span>
           </Button>
         }
       />

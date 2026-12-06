@@ -12,7 +12,11 @@ import { Switch } from "@repo/ui/components/switch";
 import { Settings } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-export function SettingsButton() {
+export function SettingsButton({
+  className = "size-12",
+}: {
+  className?: string;
+}) {
   const { t } = useTranslation();
   const hideWeekends = useHideWeekends();
   const { toggleHideWeekends } = useUserSettingsActions();
@@ -24,7 +28,7 @@ export function SettingsButton() {
           <Button
             variant="outline"
             size="sm"
-            className="size-12 shrink-0"
+            className={`shrink-0 ${className}`}
             aria-label={t("calendar.settings")}
             title={t("calendar.settings")}
           />

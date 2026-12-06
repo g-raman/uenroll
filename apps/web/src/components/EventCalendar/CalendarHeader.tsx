@@ -1,3 +1,4 @@
+import { SettingsButton } from "@/components/Buttons/SettingsButton";
 import { SavedSchedule } from "@/components/Buttons/SavedSchedule";
 import { Temporal } from "temporal-polyfill";
 import { Button } from "@repo/ui/components/button";
@@ -29,55 +30,55 @@ export function CalendarHeader({
     returnObjects: true,
   }) as string[];
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-b px-4 py-3">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-col gap-3 border-b px-3 py-3 sm:px-4 @min-[56rem]/calendar:flex-row @min-[56rem]/calendar:items-center @min-[56rem]/calendar:justify-between">
+      <div className="flex items-center gap-2 lg:gap-4">
         <Button variant="outline" size="lg" onClick={onGoToTermStart}>
           {t("calendar.termStart")}
         </Button>
-        <h2 className="truncate text-base font-semibold text-nowrap">
+        <h2 className="order-first mr-auto truncate text-base font-semibold text-nowrap @min-[56rem]/calendar:order-none @min-[56rem]/calendar:mr-0">
           {formatWeekRange(weekStart, monthNamesShort)}
         </h2>
+        <div className="hidden items-center lg:flex">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-lg"
+                  onClick={() => onNavigate("previous")}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+              }
+            />
+
+            <TooltipContent>{t("calendar.previousWeek")}</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-lg"
+                  onClick={() => onNavigate("next")}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              }
+            />
+
+            <TooltipContent>{t("calendar.nextWeek")}</TooltipContent>
+          </Tooltip>
+        </div>
+        <SettingsButton className="size-10 lg:hidden" />
       </div>
 
       <SavedSchedule>
-        <div className="ml-auto flex items-center gap-2">
-          <div className="flex gap-2">
+        <div className="flex w-full items-center gap-2 border-t pt-2 sm:ml-auto sm:w-auto sm:border-0 sm:pt-0">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
             <DownloadCalendarButton />
             <CopyLinkButton />
-          </div>
-
-          <div className="hidden items-center lg:flex">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-lg"
-                    onClick={() => onNavigate("previous")}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                }
-              />
-
-              <TooltipContent>{t("calendar.previousWeek")}</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-lg"
-                    onClick={() => onNavigate("next")}
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                }
-              />
-
-              <TooltipContent>{t("calendar.nextWeek")}</TooltipContent>
-            </Tooltip>
           </div>
         </div>
       </SavedSchedule>

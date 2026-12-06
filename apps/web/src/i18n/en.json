@@ -85,6 +85,8 @@
     "uoGradesZone": "Grades on uo.grades.zone"
   },
   "calendar": {
+    "downloadCalendar": "Download",
+    "copyLink": "Copy link",
     "language": "Language",
     "theme": "Theme",
     "settings": "Settings",
@@ -145,7 +147,7 @@
     "localOnly": "Schedules are saved only in this browser on this device.",
     "name": "Edit schedule name",
     "save": "Save schedule",
-    "open": "Open saved schedule",
+    "open": "Saved Schedules",
     "updated": "Last updated:",
     "success": "Schedule saved",
     "error": "Could not save this schedule on this device",

@@ -118,7 +118,7 @@ export function EventCalendar({ events, config }: EventCalendarProps) {
     );
 
   return (
-    <div className="flex flex-col rounded-lg border bg-background sm:h-full sm:overflow-hidden">
+    <div className="@container/calendar flex flex-col rounded-lg border bg-background sm:h-full sm:overflow-hidden">
       <CalendarHeader
         weekStart={weekStart}
         onNavigate={navigateDesktop}

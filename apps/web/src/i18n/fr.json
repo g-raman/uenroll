@@ -85,6 +85,8 @@
     "uoGradesZone": "Notes sur uo.grades.zone"
   },
   "calendar": {
+    "downloadCalendar": "Télécharger",
+    "copyLink": "Copier le lien",
     "language": "Langue",
     "theme": "Thème",
     "settings": "Paramètres",
@@ -145,7 +147,7 @@
     "localOnly": "Les horaires sont enregistrés uniquement dans ce navigateur sur cet appareil.",
     "name": "Modifier le nom de l’horaire",
     "save": "Enregistrer l’horaire",
-    "open": "Ouvrir l’horaire enregistré",
+    "open": "Horaires enregistrés",
     "updated": "Dernière mise à jour :",
     "success": "Horaire enregistré",
     "error": "Impossible d’enregistrer cet horaire sur cet appareil",

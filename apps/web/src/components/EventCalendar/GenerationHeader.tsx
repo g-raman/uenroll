@@ -146,7 +146,9 @@ export function GenerationHeader() {
     nextSchedule();
   };
   return (
-    <div className="sticky top-0 z-10 flex w-full min-w-0 items-center justify-between gap-4 rounded-b-lg border-b bg-background px-4 py-3 lg:rounded-lg lg:border">
+    <div
+      className={`${isGenerationMode ? "flex" : "hidden lg:flex"} sticky top-0 z-10 w-full min-w-0 items-center justify-between gap-4 rounded-b-lg border-b bg-background px-4 py-3 lg:rounded-lg lg:border`}
+    >
       {width && width >= 1024 && (
         <div className="flex shrink-0 items-center justify-start gap-2 text-4xl">
           <svg
@@ -217,7 +219,7 @@ export function GenerationHeader() {
         </div>
       </div>
 
-      <SettingsButton />
+      <SettingsButton className="hidden size-12 lg:inline-flex" />
     </div>
   );
 }
