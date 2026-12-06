@@ -79,6 +79,9 @@
     "uoGradesZone": "Notes sur uo.grades.zone"
   },
   "calendar": {
+    "language": "Langue",
+    "theme": "Thème",
+    "settings": "Paramètres",
     "termStart": "Début du trimestre",
     "hideWeekends": "Masquer les fins de semaine",
     "generate": "Générer",

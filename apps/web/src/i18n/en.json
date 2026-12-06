@@ -79,6 +79,9 @@
     "uoGradesZone": "Grades on uo.grades.zone"
   },
   "calendar": {
+    "language": "Language",
+    "theme": "Theme",
+    "settings": "Settings",
     "termStart": "Term Start",
     "hideWeekends": "Hide weekends",
     "generate": "Generate",

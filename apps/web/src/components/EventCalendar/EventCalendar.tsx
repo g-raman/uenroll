@@ -20,7 +20,7 @@ import { DayColumnComponent } from "@/components/EventCalendar/internals/DayColu
 import { SlidingContainer } from "@/components/EventCalendar/internals/SlidingContainer";
 import { useScreenSize } from "@/hooks/useScreenSize";
 import { useCalendarNavigation } from "@/hooks/useCalendarNavigation";
-import { useHideWeekends, useUserSettingsActions } from "@/stores/modeStore";
+import { useHideWeekends } from "@/stores/modeStore";
 
 export function EventCalendar({ events, config }: EventCalendarProps) {
   const {
@@ -37,7 +37,6 @@ export function EventCalendar({ events, config }: EventCalendarProps) {
   const isDesktop = width !== null && width >= TABLET_BREAKPOINT;
 
   const weekendsHidden = useHideWeekends();
-  const { toggleHideWeekends } = useUserSettingsActions();
   const [currentTimePosition, setCurrentTimePosition] = useState<number | null>(
     null,
   );
@@ -122,8 +121,6 @@ export function EventCalendar({ events, config }: EventCalendarProps) {
     <div className="flex flex-col rounded-lg border bg-background sm:h-full sm:overflow-hidden">
       <CalendarHeader
         weekStart={weekStart}
-        weekendsHidden={weekendsHidden}
-        onWeekendsHiddenChange={toggleHideWeekends}
         onNavigate={navigateDesktop}
         onGoToTermStart={goToTermStart}
       />

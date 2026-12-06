@@ -1,7 +1,6 @@
 import { SavedSchedule } from "@/components/Buttons/SavedSchedule";
 import { Temporal } from "temporal-polyfill";
 import { Button } from "@repo/ui/components/button";
-import { Switch } from "@repo/ui/components/switch";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import DownloadCalendarButton from "@/components/Buttons/DownloadCalendarButton";
 import { CopyLinkButton } from "@/components/Buttons/CopyLinkButton";
@@ -15,16 +14,12 @@ import { useTranslation } from "react-i18next";
 
 interface CalendarHeaderProps {
   weekStart: Temporal.PlainDate;
-  weekendsHidden: boolean;
-  onWeekendsHiddenChange: (hidden: boolean) => void;
   onNavigate: (direction: "next" | "previous") => void;
   onGoToTermStart: () => void;
 }
 
 export function CalendarHeader({
   weekStart,
-  weekendsHidden,
-  onWeekendsHiddenChange,
   onNavigate,
   onGoToTermStart,
 }: CalendarHeaderProps) {
@@ -46,18 +41,6 @@ export function CalendarHeader({
 
       <SavedSchedule>
         <div className="ml-auto flex items-center gap-2">
-          <label className="hidden items-center gap-2 text-sm lg:flex">
-            <Switch
-              className="cursor-pointer"
-              checked={weekendsHidden}
-              onCheckedChange={onWeekendsHiddenChange}
-            />
-            <span className="text-muted-foreground">
-              {" "}
-              {t("calendar.hideWeekends")}
-            </span>
-          </label>
-
           <div className="flex gap-2">
             <DownloadCalendarButton />
             <CopyLinkButton />

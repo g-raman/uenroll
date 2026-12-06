@@ -22,9 +22,8 @@ import {
 } from "@/utils/course";
 import { toast } from "sonner";
 import { useScreenSize } from "@/hooks/useScreenSize";
-import { ThemeSwitchingButton } from "@/components/Buttons/ThemeSwitchingButton";
 import { useTranslation } from "react-i18next";
-import { LanguageSwitcherButton } from "../Buttons/LanguageSwitcherButton";
+import { SettingsButton } from "../Buttons/SettingsButton";
 
 export function GenerationHeader() {
   const [loading, setLoading] = useState(false);
@@ -205,10 +204,7 @@ export function GenerationHeader() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <LanguageSwitcherButton className="h-12 w-full" />
-        <ThemeSwitchingButton className="h-12 w-full" />
-      </div>
+      <SettingsButton />
     </div>
   );
 }
