@@ -10,7 +10,6 @@ export default defineConfig(({ mode }) => {
   return {
     define: {
       "process.env.VITE_BASE_URL": JSON.stringify(env.VITE_BASE_URL),
-      "process.env.VITE_POSTHOG_HOST": JSON.stringify(env.VITE_POSTHOG_HOST),
       "process.env.VITE_POSTHOG_KEY": JSON.stringify(env.VITE_POSTHOG_KEY),
     },
     server: {
