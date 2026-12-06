@@ -125,5 +125,12 @@
   "theme": {
     "switchToLight": "Passer au mode clair",
     "switchToDark": "Passer au mode sombre"
+  },
+  "savedSchedule": {
+    "save": "Enregistrer l’horaire",
+    "open": "Ouvrir l’horaire enregistré",
+    "updated": "Dernière mise à jour de l’horaire enregistré",
+    "success": "Horaire enregistré",
+    "error": "Impossible d’enregistrer cet horaire sur cet appareil"
   }
 }

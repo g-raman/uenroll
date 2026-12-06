@@ -125,5 +125,12 @@
   "theme": {
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode"
+  },
+  "savedSchedule": {
+    "save": "Save schedule",
+    "open": "Open saved schedule",
+    "updated": "Saved schedule last updated",
+    "success": "Schedule saved",
+    "error": "Could not save this schedule on this device"
   }
 }
