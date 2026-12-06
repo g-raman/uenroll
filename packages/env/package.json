@@ -35,6 +35,7 @@
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@typescript/native": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:"
   }

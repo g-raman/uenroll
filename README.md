@@ -8,6 +8,7 @@ A modern, open-source schedule builder for uOttawa.
 
 > [!NOTE]
 > You will need [bun](https://bun.com/) (v1.3.x), and [Docker](https://www.docker.com/) (latest) installed.
+> Package builds use Node.js 22.18+ on the Node 22 release line, as specified by tsup.
 > Optional: Install `turbo` and `wrangler` globally via `bun`
 
 ## Initialize
@@ -33,6 +34,10 @@ Build dependencies
 ```bash
 bun run build
 ```
+
+The workspace catalog installs TypeScript 7 as `@typescript/native` for the
+`tsc` CLI and keeps the TypeScript 6 compiler API available as `typescript`
+for ESLint and tsup.
 
 ## Setup Database
 
