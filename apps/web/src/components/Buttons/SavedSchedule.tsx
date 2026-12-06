@@ -7,9 +7,21 @@ import {
 } from "@/stores/generatorStore";
 import { useMode, useUserSettingsActions } from "@/stores/modeStore";
 import { scheduleToSelected } from "@/utils/mappers/schedule";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@repo/ui/components/dropdown-menu";
+import { InputGroup, InputGroupInput } from "@repo/ui/components/input-group";
 import { Button } from "@repo/ui/components/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@repo/ui/components/tooltip";
 import moment from "moment";
-import { ChevronDown, Star } from "lucide-react";
+import { Check, ChevronDown, Info, Star, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -26,8 +38,8 @@ const savedSchedule = z.object({
 
 type Snapshot = z.infer<typeof savedSchedule>;
 
-function defaultName(id: string, snapshot: Snapshot) {
-  return Object.keys(snapshot.selected).join(", ") + " · #" + id.slice(-8);
+function scheduleName(snapshot: Snapshot) {
+  return snapshot.name ?? Object.keys(snapshot.selected).join(", ");
 }
 
 function ScheduleNameInput({
@@ -40,8 +52,8 @@ function ScheduleNameInput({
   const { t } = useTranslation();
   const [draft, setDraft] = useState<string | null>(null);
   return (
-    <input
-      className="min-w-0 flex-1 truncate bg-transparent px-2"
+    <InputGroupInput
+      className="relative z-10 mr-8 h-full truncate"
       aria-label={t("savedSchedule.name")}
       title={t("savedSchedule.name")}
       value={draft ?? name}
@@ -74,6 +86,16 @@ function scheduleHash(term: string, selected: Snapshot["selected"]) {
   return hash.toString(16).padStart(16, "0");
 }
 
+function readSnapshot(key: string) {
+  const raw = localStorage.getItem(key);
+  if (!raw) return;
+  try {
+    return savedSchedule.parse(JSON.parse(raw));
+  } catch {
+    // Ignore damaged records while keeping other saved schedules available.
+  }
+}
+
 function readSchedules() {
   const records: Record<string, Snapshot> = {};
   const keys = [storageKey];
@@ -82,14 +104,9 @@ function readSchedules() {
     if (key?.startsWith(storagePrefix)) keys.push(key);
   }
   for (const key of keys) {
-    const raw = localStorage.getItem(key);
-    if (!raw) continue;
-    try {
-      const snapshot = savedSchedule.parse(JSON.parse(raw));
+    const snapshot = readSnapshot(key);
+    if (snapshot)
       records[scheduleHash(snapshot.term, snapshot.selected)] = snapshot;
-    } catch {
-      // Other saved schedules remain usable if a record is damaged.
-    }
   }
   return records;
 }
@@ -164,6 +181,19 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
     }
   }
 
+  function remove(id: string) {
+    try {
+      const legacy = readSnapshot(storageKey);
+      if (legacy && scheduleHash(legacy.term, legacy.selected) === id) {
+        localStorage.removeItem(storageKey);
+      }
+      localStorage.removeItem(storagePrefix + id);
+      setRecords(readSchedules());
+    } catch {
+      toast.error(t("savedSchedule.deleteError"));
+    }
+  }
+
   function open(id: string) {
     const snapshot = records[id];
     if (!snapshot) return;
@@ -177,77 +207,95 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
     <>
       <div className="ml-auto flex max-w-full min-w-0 items-center gap-2">
         {savedEntries.length > 0 && (
-          <span className="w-24 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground">
-            {saved && (
-              <time
-                dateTime={saved.updatedAt}
-                title={t("savedSchedule.updated")}
-              >
-                <span className="sr-only">{t("savedSchedule.updated")} </span>
-                {i18n.language.startsWith("en")
-                  ? moment(saved.updatedAt).locale("en").format("MMM Do, YYYY")
-                  : new Date(saved.updatedAt).toLocaleDateString(
-                      i18n.language,
-                      {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      },
-                    )}
-              </time>
-            )}
-          </span>
+          <Tooltip>
+            <TooltipTrigger
+              className="-mr-2 inline-flex h-10 shrink-0 items-center justify-center rounded-sm px-1.5 focus-visible:outline-2 focus-visible:outline-ring"
+              aria-label={t("savedSchedule.info")}
+            >
+              <Info className="size-4" aria-hidden="true" />
+            </TooltipTrigger>
+            <TooltipContent className="max-w-64">
+              <p>{t("savedSchedule.localOnly")}</p>
+              {saved && (
+                <p className="mt-[1lh]">
+                  {t("savedSchedule.updated")}{" "}
+                  <time dateTime={saved.updatedAt}>
+                    {i18n.language.startsWith("en")
+                      ? moment(saved.updatedAt)
+                          .locale("en")
+                          .format("MMM Do, YYYY")
+                      : new Date(saved.updatedAt).toLocaleDateString(
+                          i18n.language,
+                          {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          },
+                        )}
+                  </time>
+                </p>
+              )}
+            </TooltipContent>
+          </Tooltip>
         )}
         {savedEntries.length > 0 && (
-          <div className="flex h-9 w-48 min-w-0 items-stretch rounded-md border bg-background text-sm">
+          <InputGroup className="h-10 w-56">
             {saved && (
               <ScheduleNameInput
                 key={hash}
-                name={saved.name ?? defaultName(hash, saved)}
+                name={scheduleName(saved)}
                 onRename={rename}
               />
             )}
-            <div
-              className={
-                saved ? "relative w-8 shrink-0" : "relative min-w-0 flex-1"
-              }
-            >
-              <select
-                className="h-full w-full cursor-pointer appearance-none truncate bg-transparent pr-7 pl-2"
-                style={saved ? { color: "transparent" } : undefined}
+            <DropdownMenu>
+              <DropdownMenuTrigger
                 aria-label={t("savedSchedule.open")}
-                value={saved ? hash : ""}
-                onChange={event => open(event.target.value)}
+                render={
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    className={`absolute -inset-px h-auto px-2.5 font-normal ${saved ? "justify-end" : "justify-between"}`}
+                  />
+                }
               >
-                <option value="" disabled>
-                  {t("savedSchedule.open")}
-                </option>
+                {!saved && (
+                  <span className="truncate">{t("savedSchedule.open")}</span>
+                )}
+                <ChevronDown className="size-4 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-0">
                 {savedEntries.map(([id, snapshot]) => (
-                  <option
-                    className="bg-background text-foreground"
-                    key={id}
-                    value={id}
-                  >
-                    {snapshot.name
-                      ? snapshot.name + " · #" + id.slice(-8)
-                      : defaultName(id, snapshot)}
-                  </option>
+                  <div className="flex items-center" key={id}>
+                    <DropdownMenuItem
+                      className="min-w-0 flex-1"
+                      onClick={() => open(id)}
+                    >
+                      <span className="truncate">{scheduleName(snapshot)}</span>
+                      {id === hash && <Check className="ml-auto" />}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      aria-label={t("savedSchedule.delete", {
+                        name: scheduleName(snapshot),
+                      })}
+                      onClick={() => remove(id)}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </DropdownMenuItem>
+                  </div>
                 ))}
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2"
-              />
-            </div>
-          </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </InputGroup>
         )}
         <Button
           variant="outline"
           size="icon-lg"
-          aria-label={t(saved ? "savedSchedule.success" : "savedSchedule.save")}
-          title={t(saved ? "savedSchedule.success" : "savedSchedule.save")}
+          aria-label={t("savedSchedule.save")}
+          aria-pressed={Boolean(saved)}
+          title={t(saved ? "savedSchedule.unsave" : "savedSchedule.save")}
           disabled={!hash}
-          onClick={save}
+          onClick={() => (saved ? remove(hash) : save())}
         >
           <Star
             aria-hidden="true"

@@ -131,10 +131,15 @@
     "switchToDark": "Passer au mode sombre"
   },
   "savedSchedule": {
+    "unsave": "Retirer des horaires enregistrés",
+    "delete": "Supprimer {{name}}",
+    "deleteError": "Impossible de supprimer cet horaire enregistré.",
+    "info": "Informations sur les horaires enregistrés",
+    "localOnly": "Les horaires sont enregistrés uniquement dans ce navigateur sur cet appareil.",
     "name": "Modifier le nom de l’horaire",
     "save": "Enregistrer l’horaire",
     "open": "Ouvrir l’horaire enregistré",
-    "updated": "Dernière mise à jour de l’horaire enregistré",
+    "updated": "Dernière mise à jour :",
     "success": "Horaire enregistré",
     "error": "Impossible d’enregistrer cet horaire sur cet appareil"
   }

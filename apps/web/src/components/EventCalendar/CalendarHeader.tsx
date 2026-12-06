@@ -31,7 +31,7 @@ export function CalendarHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 border-b px-4 py-3">
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="sm" onClick={onGoToTermStart}>
+        <Button variant="outline" size="lg" onClick={onGoToTermStart}>
           {t("calendar.termStart")}
         </Button>
         <h2 className="truncate text-base font-semibold text-nowrap">
