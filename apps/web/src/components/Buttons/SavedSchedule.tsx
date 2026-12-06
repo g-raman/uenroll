@@ -27,6 +27,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@repo/ui/components/dropdown-menu";
+import { Skeleton } from "@repo/ui/components/skeleton";
 import { InputGroup, InputGroupInput } from "@repo/ui/components/input-group";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -69,7 +70,7 @@ function ScheduleNameInput({
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <InputGroupInput
-      className="relative z-10 mr-8 h-full truncate"
+      className="relative z-10 mr-8 h-full truncate border-r border-input"
       aria-label={t("savedSchedule.name")}
       title={t("savedSchedule.name")}
       value={draft ?? name}
@@ -147,7 +148,7 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<CourseRefresh | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [records, setRecords] = useState<Record<string, Snapshot>>({});
+  const [records, setRecords] = useState<Record<string, Snapshot> | null>(null);
   const [term, setTerm] = useTermParam();
   const [data, setData] = useDataParam();
   const generating = useMode();
@@ -164,8 +165,10 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
     term && selected && Object.keys(selected).length
       ? scheduleHash(term, selected)
       : "";
-  const saved = records[hash];
-  const savedEntries = Object.entries(records).sort(([, a], [, b]) =>
+  const saved = records?.[hash];
+  const hasSelectedSessions =
+    selected && Object.values(selected).some(sessions => sessions.length > 0);
+  const savedEntries = Object.entries(records ?? {}).sort(([, a], [, b]) =>
     b.updatedAt.localeCompare(a.updatedAt),
   );
 
@@ -277,7 +280,7 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
   }
 
   function save() {
-    if (!hash || !selected || saved) return;
+    if (!hash || !hasSelectedSessions || saved) return;
     const snapshot: Snapshot = {
       version: snapshotVersion,
       term,
@@ -316,7 +319,7 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
   }
 
   function open(id: string) {
-    const snapshot = records[id];
+    const snapshot = records?.[id];
     if (!snapshot) return;
     resetSchedules();
     if (generating) toggleMode();
@@ -363,52 +366,56 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
         </AlertDialog>
       )}
       <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap @min-[56rem]/calendar:ml-auto @min-[56rem]/calendar:w-auto">
-        {savedEntries.length > 0 && (
-          <Tooltip>
-            <TooltipTrigger
-              className="inline-flex h-10 shrink-0 items-center justify-center rounded-sm px-1.5 focus-visible:outline-2 focus-visible:outline-ring"
-              aria-label={t(
-                saved ? "savedSchedule.refresh" : "savedSchedule.info",
-              )}
-              aria-busy={saved && refreshing}
-              onClick={saved ? refresh : undefined}
-            >
-              {saved ? (
-                <RefreshCw
-                  className={
-                    refreshing ? "size-4 motion-safe:animate-spin" : "size-4"
-                  }
-                  aria-hidden="true"
-                />
-              ) : (
-                <Info className="size-4" aria-hidden="true" />
-              )}
-            </TooltipTrigger>
-            <TooltipContent className="max-w-64">
-              <p>{t("savedSchedule.localOnly")}</p>
-              {saved && (
-                <p className="mt-[1lh]">
-                  {t("savedSchedule.updated")}{" "}
-                  <time dateTime={saved.updatedAt}>
-                    {i18n.language.startsWith("en")
-                      ? moment(saved.updatedAt)
-                          .locale("en")
-                          .format("MMM Do, YYYY")
-                      : new Date(saved.updatedAt).toLocaleDateString(
-                          i18n.language,
-                          {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          },
-                        )}
-                  </time>
-                </p>
-              )}
-            </TooltipContent>
-          </Tooltip>
-        )}
-        {savedEntries.length > 0 && (
+        <Tooltip>
+          <TooltipTrigger
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-sm px-1.5 focus-visible:outline-2 focus-visible:outline-ring"
+            aria-label={t(
+              saved ? "savedSchedule.refresh" : "savedSchedule.info",
+            )}
+            aria-busy={saved && refreshing}
+            onClick={saved ? refresh : undefined}
+          >
+            {saved ? (
+              <RefreshCw
+                className={
+                  refreshing ? "size-4 motion-safe:animate-spin" : "size-4"
+                }
+                aria-hidden="true"
+              />
+            ) : (
+              <Info className="size-4" aria-hidden="true" />
+            )}
+          </TooltipTrigger>
+          <TooltipContent className="max-w-64">
+            <p>{t("savedSchedule.localOnly")}</p>
+            {saved && (
+              <p className="mt-[1lh]">
+                {t("savedSchedule.updated")}{" "}
+                <time dateTime={saved.updatedAt}>
+                  {i18n.language.startsWith("en")
+                    ? moment(saved.updatedAt)
+                        .locale("en")
+                        .format("MMM Do, YYYY")
+                    : new Date(saved.updatedAt).toLocaleDateString(
+                        i18n.language,
+                        {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        },
+                      )}
+                </time>
+              </p>
+            )}
+          </TooltipContent>
+        </Tooltip>
+        {records === null ? (
+          <Skeleton
+            aria-busy="true"
+            aria-label={t("savedSchedule.open")}
+            className="h-10 min-w-0 flex-1 @min-[56rem]/calendar:w-56 @min-[56rem]/calendar:flex-initial"
+          />
+        ) : (
           <InputGroup className="h-10 flex-1 @min-[56rem]/calendar:w-56 @min-[56rem]/calendar:flex-initial">
             {saved && (
               <ScheduleNameInput
@@ -434,6 +441,11 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
                 <ChevronDown className="size-4 text-muted-foreground" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-0">
+                {savedEntries.length === 0 && (
+                  <DropdownMenuItem disabled>
+                    {t("savedSchedule.empty")}
+                  </DropdownMenuItem>
+                )}
                 {savedEntries.map(([id, snapshot]) => (
                   <div
                     className="flex items-center rounded-sm data-[current=true]:bg-accent"
@@ -465,20 +477,18 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
         <Button
           variant="outline"
           size="icon-lg"
-          className={savedEntries.length ? undefined : "max-sm:w-full"}
           aria-label={t("savedSchedule.save")}
           aria-pressed={Boolean(saved)}
           title={t(saved ? "savedSchedule.unsave" : "savedSchedule.save")}
-          disabled={!hash}
+          disabled={
+            records === null || !hash || (!saved && !hasSelectedSessions)
+          }
           onClick={() => (saved ? remove(hash) : save())}
         >
           <Star
             aria-hidden="true"
             className={saved ? "fill-yellow-400 text-yellow-500" : undefined}
           />
-          {!savedEntries.length && (
-            <span className="sm:hidden">{t("savedSchedule.save")}</span>
-          )}
         </Button>
         {children}
       </div>

@@ -137,6 +137,7 @@
     "switchToDark": "Passer au mode sombre"
   },
   "savedSchedule": {
+    "empty": "Aucun horaire enregistré",
     "termUnavailable": "Les données des cours de ce trimestre ne sont plus disponibles.",
     "refresh": "Actualiser les données des cours",
     "refreshError": "Impossible d’actualiser cet horaire. Réessayez.",

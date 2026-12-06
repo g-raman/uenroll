@@ -137,6 +137,7 @@
     "switchToDark": "Switch to dark mode"
   },
   "savedSchedule": {
+    "empty": "No saved schedules yet",
     "termUnavailable": "Course data for this term is no longer available.",
     "refresh": "Refresh course data",
     "refreshError": "Could not refresh this schedule. Try again.",
