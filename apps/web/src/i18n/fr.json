@@ -130,6 +130,7 @@
     "switchToDark": "Passer au mode sombre"
   },
   "savedSchedule": {
+    "name": "Modifier le nom de l’horaire",
     "save": "Enregistrer l’horaire",
     "open": "Ouvrir l’horaire enregistré",
     "updated": "Dernière mise à jour de l’horaire enregistré",

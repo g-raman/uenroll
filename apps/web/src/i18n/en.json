@@ -130,6 +130,7 @@
     "switchToDark": "Switch to dark mode"
   },
   "savedSchedule": {
+    "name": "Edit schedule name",
     "save": "Save schedule",
     "open": "Open saved schedule",
     "updated": "Saved schedule last updated",
