@@ -12,7 +12,6 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@repo/ui/components/input-group";
-import { Skeleton } from "@repo/ui/components/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Fuse, { type IFuseOptions } from "fuse.js";
 import {
@@ -167,19 +166,20 @@ export default function Autocomplete() {
     [results, highlightedIndex, addCourse],
   );
 
-  if (isLoading) {
-    return <Skeleton className="h-9 w-full rounded-md" />;
-  }
+  const isSearchLoading = !selectedTerm || isLoading;
 
   return (
     <>
-      <Popover open={open && !!deferredQuery} onOpenChange={setOpen}>
+      <Popover
+        open={!isSearchLoading && open && !!deferredQuery}
+        onOpenChange={setOpen}
+      >
         <PopoverTrigger
           nativeButton={false}
           render={
             <InputGroup>
               <InputGroupAddon>
-                {isAdding ? (
+                {isSearchLoading || isAdding ? (
                   <LoaderCircleIcon className="size-4 animate-spin" />
                 ) : (
                   <SearchIcon className="size-4" />
@@ -200,7 +200,7 @@ export default function Autocomplete() {
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder={t("search.placeholder")}
-                disabled={isAdding}
+                disabled={isSearchLoading || isAdding}
               />
             </InputGroup>
           }
@@ -254,6 +254,7 @@ export default function Autocomplete() {
 
       <div className="grid grid-cols-2 gap-2">
         <AdvancedSearch
+          key={selectedTerm}
           term={selectedTerm}
           selectedCodes={selectedCodes}
           isAdding={isAdding}
