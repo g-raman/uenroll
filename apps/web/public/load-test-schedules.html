@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Load saved schedule fixtures</title>
+  <p id="status">Loading test schedules…</p>
+  <script>
+    try {
+      if (!["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+        throw new Error("Open this page on the local development server.");
+      }
+      const fixtures = [
+        ["Missing term", "2265", { LCL1101: ["A00"] }],
+        ["One missing course", "2269", { LCL1101: ["A00"], TST9001: ["A00"] }],
+        ["All courses missing", "2269", { TST9001: ["A00"], TST9002: ["A00"] }],
+      ];
+      for (const [name, term, selected] of fixtures) {
+        const courses = Object.keys(selected)
+          .sort()
+          .map(code => [code, selected[code]]);
+        let hash = 0xcbf29ce484222325n;
+        for (const byte of new TextEncoder().encode(
+          JSON.stringify([term, courses]),
+        )) {
+          hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+        }
+        const key =
+          "uenroll.savedSchedule.v2." + hash.toString(16).padStart(16, "0");
+        if (localStorage.getItem(key) === null) {
+          localStorage.setItem(
+            key,
+            JSON.stringify({
+              name: "Test — " + name,
+              term,
+              selected,
+              updatedAt: "2026-12-01T15:00:00.000Z",
+            }),
+          );
+        }
+      }
+      location.replace("/?term=2269");
+    } catch (error) {
+      document.getElementById("status").textContent =
+        "Could not load test schedules. " + error.message;
+    }
+  </script>
+</html>
