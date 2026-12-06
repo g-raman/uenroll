@@ -57,6 +57,7 @@
     "@types/node": "^25.9.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "19.3.0",
+    "@typescript/native": "catalog:",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "catalog:",
     "tailwindcss": "^4.3.5",
