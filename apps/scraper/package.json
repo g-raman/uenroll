@@ -13,18 +13,18 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "cheerio": "^1.1.2",
+    "cheerio": "^1.2.0",
     "neverthrow": "^8.2.0"
   },
   "devDependencies": {
     "@repo/db": "workspace:*",
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "^25.6.2",
+    "@types/node": "^25.9.12",
     "domhandler": "^6.0.1",
     "dotenv": "^17.4.2",
     "eslint": "catalog:",
     "typescript": "catalog:",
-    "wrangler": "^4.90.0"
+    "wrangler": "^4.171.0"
   }
 }
