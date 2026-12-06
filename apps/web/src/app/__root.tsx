@@ -19,7 +19,8 @@ import { useTranslation } from "react-i18next";
 
 const siteUrl = envClient.VITE_BASE_URL;
 const siteName = "uEnroll";
-const siteDescription = "A modern schedule builder for uOttawa students";
+const siteDescription =
+  "Plan your uOttawa timetable with uEnroll. Search University of Ottawa courses, compare class sections, and generate a weekly schedule.";
 
 export interface RouterAppContext {
   queryClient: QueryClient;

@@ -87,7 +87,10 @@ export function CalendarWrapper() {
   const termStart = Temporal.PlainDate.from(termStartDate);
 
   return (
-    <div className="flex flex-col gap-2 bg-black md:h-full md:gap-4">
+    <div
+      data-nosnippet=""
+      className="flex flex-col gap-2 bg-black md:h-full md:gap-4"
+    >
       <GenerationHeader />
       <div className="overflow-hidden rounded-t-md md:h-full">
         <EventCalendar
