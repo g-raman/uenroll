@@ -1,27 +1,17 @@
-import { Button } from "@repo/ui/components/button";
 import { useTranslation } from "react-i18next";
-import { cn } from "@repo/ui/lib/utils";
+import { SegmentedSetting } from "./SegmentedSetting";
 
-type LanguageSwitcherButtonProps = {
-  className?: string;
-};
-
-export function LanguageSwitcherButton({
-  className,
-}: LanguageSwitcherButtonProps) {
-  const { i18n } = useTranslation();
-
-  const nextLanguage = i18n.language === "fr" ? "en" : "fr";
-
+export function LanguageSwitcherButton() {
+  const { i18n, t } = useTranslation();
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      className={cn("w-full justify-center", className)}
-      onClick={() => i18n.changeLanguage(nextLanguage)}
-    >
-      {nextLanguage.toUpperCase()}
-    </Button>
+    <SegmentedSetting
+      label={t("calendar.language")}
+      value={i18n.language.startsWith("fr") ? "fr" : "en"}
+      options={[
+        { value: "en", label: "English" },
+        { value: "fr", label: "Français" },
+      ]}
+      onChange={language => void i18n.changeLanguage(language)}
+    />
   );
 }

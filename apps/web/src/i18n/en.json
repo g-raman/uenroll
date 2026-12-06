@@ -133,8 +133,8 @@
     "nextWeek": "Next week"
   },
   "theme": {
-    "switchToLight": "Switch to light mode",
-    "switchToDark": "Switch to dark mode"
+    "light": "Light",
+    "dark": "Dark"
   },
   "savedSchedule": {
     "empty": "No saved schedules yet",

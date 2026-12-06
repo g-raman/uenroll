@@ -133,8 +133,8 @@
     "nextWeek": "Semaine suivante"
   },
   "theme": {
-    "switchToLight": "Passer au mode clair",
-    "switchToDark": "Passer au mode sombre"
+    "light": "Clair",
+    "dark": "Sombre"
   },
   "savedSchedule": {
     "empty": "Aucun horaire enregistré",
