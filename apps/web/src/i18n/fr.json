@@ -6,6 +6,7 @@
     "placeholder": "Rechercher un cours..."
   },
   "scheduleGeneration": {
+    "error": "Impossible de générer les horaires",
     "off": "Génération d’horaire désactivée",
     "on": "Génération d’horaire activée",
     "noResults": "Aucun horaire",
@@ -84,7 +85,6 @@
     "settings": "Paramètres",
     "termStart": "Début du trimestre",
     "hideWeekends": "Masquer les fins de semaine",
-    "generate": "Générer",
     "days": {
       "mon": "Lun",
       "tue": "Mar",

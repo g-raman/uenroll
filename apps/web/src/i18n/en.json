@@ -6,6 +6,7 @@
     "placeholder": "Search for a course..."
   },
   "scheduleGeneration": {
+    "error": "Could not generate schedules",
     "off": "Schedule Generation off",
     "on": "Schedule Generation on",
     "noResults": "No schedule",
@@ -84,7 +85,6 @@
     "settings": "Settings",
     "termStart": "Term Start",
     "hideWeekends": "Hide weekends",
-    "generate": "Generate",
     "days": {
       "mon": "Mon",
       "tue": "Tue",

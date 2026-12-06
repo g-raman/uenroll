@@ -15,7 +15,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { useMode } from "@/stores/modeStore";
-import { ChangeEvent, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useEffectEvent, useState } from "react";
 import {
   filterCoursesWithVirutalSessions,
   sortCoursesByNumSubSections,
@@ -27,7 +27,7 @@ import { SettingsButton } from "../Buttons/SettingsButton";
 
 export function GenerationHeader() {
   const [loading, setLoading] = useState(false);
-  const workerRef = useRef<Worker | null>(null);
+  const { t } = useTranslation();
 
   const [selectedTerm] = useTermParam();
   const [data] = useDataParam();
@@ -50,49 +50,68 @@ export function GenerationHeader() {
   const { previousSchedule, nextSchedule, setSelectedSchedule, setSchedules } =
     useGeneratorActions();
 
-  const courseSearchResults = courseQueries
-    .filter(query => query.isSuccess)
-    .map(query => query.data);
+  // Query result wrappers change on render. Track the underlying course revisions
+  // so browsing generated schedules does not restart the worker.
+  const courseRevision = JSON.stringify(
+    courseQueries.map((query, index) => [
+      courseCodes[index],
+      query.status,
+      query.dataUpdatedAt,
+    ]),
+  );
+  const ready =
+    courseQueries.length > 0 && courseQueries.every(query => query.isSuccess);
+  const pending = courseQueries.some(query => query.isPending);
+  const getCourses = useEffectEvent(() =>
+    courseQueries.filter(query => query.isSuccess).map(query => query.data),
+  );
+  const reportFailure = useEffectEvent(() =>
+    toast.error(t("scheduleGeneration.error")),
+  );
 
-  const handleGeneration = async () => {
+  useEffect(() => {
     if (!isGenerationMode) return;
-
     setSchedules([]);
-    if (!workerRef.current) {
-      workerRef.current = new Worker(
+    if (!ready) return;
+
+    let worker: Worker | undefined;
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      const courses = filterCoursesWithVirutalSessions(getCourses()).map(
+        course =>
+          courseToCourseWithSectionAlternatives(
+            filterExcludedSections(course, excluded),
+          ),
+      );
+      sortCoursesByNumSubSections(courses);
+      worker = new Worker(
         new URL("../../utils/generatorWorker.js", import.meta.url),
         { type: "module" },
       );
-    }
+      worker.onmessage = ({ data }) => {
+        setLoading(false);
+        if (!data.ok) reportFailure();
+        else if (data.result[0]?.length) setSchedules(data.result);
+      };
+      worker.onerror = () => {
+        setLoading(false);
+        reportFailure();
+      };
+      worker.postMessage({ input: courses });
+    }, 120);
 
-    const worker = workerRef.current;
-    setLoading(true);
-
-    worker.onmessage = e => {
-      const { ok, result } = e.data;
-      setLoading(false);
-      if (!ok) return;
-
-      // result[0] will be empty if there are search results but all components are unchecked
-      if (result.length === 0 || result[0].length === 0) {
-        toast.error(t("scheduleGeneration.noSchedules"));
-        return;
-      }
-      setSchedules(result);
+    return () => {
+      window.clearTimeout(timer);
+      worker?.terminate();
     };
-
-    const filteredVirtual =
-      filterCoursesWithVirutalSessions(courseSearchResults);
-    const filteredExcluded = filteredVirtual.map(result =>
-      filterExcludedSections(result, excluded),
-    );
-    const coursesWithAlternatives = filteredExcluded.map(result =>
-      courseToCourseWithSectionAlternatives(result),
-    );
-    sortCoursesByNumSubSections(coursesWithAlternatives);
-
-    worker.postMessage({ input: coursesWithAlternatives });
-  };
+  }, [
+    isGenerationMode,
+    selectedTerm,
+    courseRevision,
+    ready,
+    excluded,
+    setSchedules,
+  ]);
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -126,8 +145,6 @@ export function GenerationHeader() {
 
     nextSchedule();
   };
-  const { t } = useTranslation();
-
   return (
     <div className="sticky top-0 z-10 flex w-full min-w-0 items-center justify-between gap-4 rounded-b-lg border-b bg-background px-4 py-3 lg:rounded-lg lg:border">
       {width && width >= 1024 && (
@@ -167,7 +184,11 @@ export function GenerationHeader() {
                 disabled={!isGenerationMode || noSchedules}
                 value={
                   noSchedules
-                    ? t("scheduleGeneration.noResults")
+                    ? t(
+                        (ready && loading) || pending
+                          ? "common.loading"
+                          : "scheduleGeneration.noResults",
+                      )
                     : selectedSchedule !== null
                       ? selectedSchedule + 1
                       : ""
@@ -190,17 +211,6 @@ export function GenerationHeader() {
               <ChevronRight className="size-4" />
             </Button>
           </div>
-
-          <Button
-            disabled={
-              !isGenerationMode || loading || courseSearchResults.length <= 0
-            }
-            variant="default"
-            className="h-11 shrink-0 rounded-md px-5 text-base font-semibold"
-            onClick={handleGeneration}
-          >
-            {loading ? t("common.loading") : t("calendar.generate")}
-          </Button>
         </div>
       </div>
 
