@@ -1,6 +1,6 @@
 import { ColouredCourse } from "@/types/Types";
 import { SectionResult } from "../SectionResult/SectionResult";
-import { Trash } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -70,9 +70,7 @@ const CourseResult: React.FC<CourseResultProps> = ({ course, openResults }) => {
           <TooltipTrigger
             className="ml-auto"
             render={
-              <Trash
-                fill="#000"
-                strokeWidth={2}
+              <Trash2
                 className="size-4 shrink-0 !rotate-0"
                 onClick={removeCourse}
               />

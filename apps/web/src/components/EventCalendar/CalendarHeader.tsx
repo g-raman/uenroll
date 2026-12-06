@@ -31,19 +31,19 @@ export function CalendarHeader({
   }) as string[];
   return (
     <div className="flex flex-col gap-3 border-b px-3 py-3 sm:px-4 @min-[56rem]/calendar:flex-row @min-[56rem]/calendar:items-center @min-[56rem]/calendar:justify-between">
-      <div className="flex items-center gap-2 lg:gap-4">
+      <div className="flex min-w-0 items-center gap-2 lg:gap-4 @min-[56rem]/calendar:flex-1">
         <Button variant="outline" size="lg" onClick={onGoToTermStart}>
           {t("calendar.termStart")}
         </Button>
-        <h2 className="order-first mr-auto truncate text-base font-semibold text-nowrap @min-[56rem]/calendar:order-none @min-[56rem]/calendar:mr-0">
+        <h2 className="order-first min-w-0 flex-1 truncate text-base font-semibold text-nowrap @min-[56rem]/calendar:order-none">
           {formatWeekRange(weekStart, monthNamesShort)}
         </h2>
-        <div className="hidden items-center lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon-lg"
                   onClick={() => onNavigate("previous")}
                 >
@@ -59,7 +59,7 @@ export function CalendarHeader({
             <TooltipTrigger
               render={
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon-lg"
                   onClick={() => onNavigate("next")}
                 >
