@@ -21,7 +21,7 @@ import {
   TooltipTrigger,
 } from "@repo/ui/components/tooltip";
 import moment from "moment";
-import { Check, ChevronDown, Info, Star, Trash2 } from "lucide-react";
+import { ChevronDown, Info, Star, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -265,13 +265,17 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-0">
                 {savedEntries.map(([id, snapshot]) => (
-                  <div className="flex items-center" key={id}>
+                  <div
+                    className="flex items-center rounded-sm data-[current=true]:bg-accent"
+                    key={id}
+                    data-current={id === hash}
+                  >
                     <DropdownMenuItem
                       className="min-w-0 flex-1"
+                      aria-current={id === hash ? "true" : undefined}
                       onClick={() => open(id)}
                     >
                       <span className="truncate">{scheduleName(snapshot)}</span>
-                      {id === hash && <Check className="ml-auto" />}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       variant="destructive"
