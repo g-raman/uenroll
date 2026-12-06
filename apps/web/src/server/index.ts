@@ -24,7 +24,8 @@ export const appRouter = router({
     .input(courseByTermAndCodeInputSchema)
     .query(async ({ ctx, input }) => {
       return getOrSetDbQueryCache({
-        cache: input.fresh ? undefined : ctx.cache,
+        cache: ctx.cache,
+        skipRead: input.fresh,
         key: createDbQueryCacheKey("course-by-term-and-code", input),
         ttlSeconds: DB_QUERY_CACHE_TTL_SECONDS.courseByTermAndCode,
         fetcher: async () => {
@@ -46,7 +47,8 @@ export const appRouter = router({
     .input(z.object({ fresh: z.boolean() }).optional())
     .query(async ({ ctx, input }) => {
       return getOrSetDbQueryCache({
-        cache: input?.fresh ? undefined : ctx.cache,
+        cache: ctx.cache,
+        skipRead: input?.fresh,
         key: createDbQueryCacheKey("available-terms"),
         ttlSeconds: DB_QUERY_CACHE_TTL_SECONDS.availableTerms,
         fetcher: async () => {

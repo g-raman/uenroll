@@ -31,6 +31,7 @@ type CacheOptions<T> = {
   key: string;
   fetcher: () => Promise<T>;
   ttlSeconds?: number;
+  skipRead?: boolean;
 };
 
 const cacheKeyBuilders = {
@@ -63,19 +64,22 @@ export async function getOrSetDbQueryCache<T>({
   key,
   fetcher,
   ttlSeconds,
+  skipRead = false,
 }: CacheOptions<T>): Promise<T> {
   if (!cache) {
     return fetcher();
   }
 
-  try {
-    const cached = await readDbQueryCache<T>(cache, key);
+  if (!skipRead) {
+    try {
+      const cached = await readDbQueryCache<T>(cache, key);
 
-    if (cached.hit) {
-      return cached.value;
+      if (cached.hit) {
+        return cached.value;
+      }
+    } catch {
+      // Cache failures should not make read queries unavailable.
     }
-  } catch {
-    // Cache failures should not make read queries unavailable.
   }
 
   const value = await fetcher();
