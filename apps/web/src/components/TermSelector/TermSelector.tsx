@@ -91,7 +91,7 @@ export default function TermSelector() {
   return (
     <>
       {!selectedTerm || !availableTerms || availableTerms.length === 0 ? (
-        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-9 w-full" />
       ) : (
         <>
           <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
