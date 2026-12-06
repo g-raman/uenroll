@@ -49,6 +49,7 @@
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^25.9.12",
+    "@typescript/native": "catalog:",
     "drizzle-kit": "^0.31.11",
     "eslint": "catalog:",
     "typescript": "catalog:"

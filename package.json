@@ -9,8 +9,9 @@
       "packages/*"
     ],
     "catalog": {
+      "@typescript/native": "npm:typescript@^7.0.2",
       "eslint": "^9.39.5",
-      "typescript": "^6.0.3"
+      "typescript": "npm:@typescript/typescript6@^6.0.2"
     }
   },
   "scripts": {
@@ -35,14 +36,15 @@
     "@changesets/changelog-github": "2.0.1",
     "@changesets/cli": "3.1.0",
     "@types/bun": "^1.4.5",
+    "@typescript/native": "catalog:",
     "eslint": "catalog:",
     "oxfmt": "^0.81.0",
-    "tsup": "^8.5.1",
+    "tsup": "^9.0.0",
     "turbo": "^2.11.14",
     "typescript": "catalog:"
   },
   "engines": {
-    "node": ">=22"
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "packageManager": "bun@1.3.2"
 }
