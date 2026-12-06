@@ -7,8 +7,8 @@
   },
   "scheduleGeneration": {
     "error": "Impossible de générer les horaires",
-    "off": "Génération d’horaire désactivée",
-    "on": "Génération d’horaire activée",
+    "off": "Mode auto inactif",
+    "on": "Mode auto activé",
     "noResults": "Aucun horaire",
     "noSchedules": "Aucun horaire trouvé",
     "of": "sur",
@@ -16,7 +16,11 @@
     "tooltip": {
       "on": "Revenir à la sélection manuelle des sections",
       "off": "Générer automatiquement tous les horaires possibles"
-    }
+    },
+    "confirmTitle": "Activer la génération d’horaires ?",
+    "confirmDescription": "Votre sélection de sections sera effacée pour permettre la génération d’horaires à partir de vos cours actuels.",
+    "cancel": "Annuler",
+    "enable": "Effacer les sections et générer"
   },
   "clearResults": {
     "button": "Effacer les résultats",

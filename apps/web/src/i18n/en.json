@@ -7,8 +7,8 @@
   },
   "scheduleGeneration": {
     "error": "Could not generate schedules",
-    "off": "Schedule Generation off",
-    "on": "Schedule Generation on",
+    "off": "Auto-build off",
+    "on": "Auto-build on",
     "noResults": "No schedule",
     "noSchedules": "No schedules found",
     "of": "of",
@@ -16,7 +16,11 @@
     "tooltip": {
       "on": "Switch back to manual section selection",
       "off": "Automatically generate all possible schedules"
-    }
+    },
+    "confirmTitle": "Switch to generation mode?",
+    "confirmDescription": "This clears your selected sections so the generator can build schedules from your current courses.",
+    "cancel": "Cancel",
+    "enable": "Clear sections and generate"
   },
   "clearResults": {
     "button": "Clear Results",
