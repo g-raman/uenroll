@@ -304,6 +304,7 @@ export async function getCourse(
       where: and(
         eq(coursesTable.term, term),
         eq(coursesTable.courseCode, courseCode),
+        eq(coursesTable.isDeleted, false),
       ),
       columns: {
         isDeleted: false,

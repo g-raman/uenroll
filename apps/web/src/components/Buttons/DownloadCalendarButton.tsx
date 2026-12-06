@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCourseQueries } from "@/hooks/useCourseQueries";
 import { useDataParam } from "@/hooks/useDataParam";
 import { useTermParam } from "@/hooks/useTermParam";
@@ -5,7 +6,7 @@ import { useSchedules, useSelectedSchedule } from "@/stores/generatorStore";
 import { useMode } from "@/stores/modeStore";
 import { coursesToDownloadableCalendarEvents } from "@/utils/mappers/calendarDownloadable";
 import { scheduleToSelected } from "@/utils/mappers/schedule";
-import { Save } from "lucide-react";
+import { Download } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import {
   Tooltip,
@@ -16,6 +17,7 @@ import React, { useCallback } from "react";
 import { generateIcsCalendar } from "ts-ics";
 
 export default function DownloadCalendarButton() {
+  const { t } = useTranslation();
   const filename = "schedule.ics";
   const [selectedTerm] = useTermParam();
   const [data] = useDataParam();
@@ -75,13 +77,16 @@ export default function DownloadCalendarButton() {
           <Button
             variant="default"
             size="icon-lg"
+            className="w-full cursor-pointer gap-2 sm:w-10"
+            aria-label={t("calendar.downloadCalendar")}
             onClick={handleDownload}
             disabled={
               (isGenerationMode && schedules.length === 0) ||
               (!isGenerationMode && !hasAnySelectedSessions)
             }
           >
-            <Save className="size-4" />
+            <Download className="size-4" />
+            <span className="sm:hidden">{t("calendar.downloadCalendar")}</span>
           </Button>
         }
       />

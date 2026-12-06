@@ -15,20 +15,19 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { useMode } from "@/stores/modeStore";
-import { ChangeEvent, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useEffectEvent, useState } from "react";
 import {
   filterCoursesWithVirutalSessions,
   sortCoursesByNumSubSections,
 } from "@/utils/course";
 import { toast } from "sonner";
 import { useScreenSize } from "@/hooks/useScreenSize";
-import { ThemeSwitchingButton } from "@/components/Buttons/ThemeSwitchingButton";
 import { useTranslation } from "react-i18next";
-import { LanguageSwitcherButton } from "../Buttons/LanguageSwitcherButton";
+import { SettingsButton } from "../Buttons/SettingsButton";
 
 export function GenerationHeader() {
   const [loading, setLoading] = useState(false);
-  const workerRef = useRef<Worker | null>(null);
+  const { t } = useTranslation();
 
   const [selectedTerm] = useTermParam();
   const [data] = useDataParam();
@@ -51,49 +50,68 @@ export function GenerationHeader() {
   const { previousSchedule, nextSchedule, setSelectedSchedule, setSchedules } =
     useGeneratorActions();
 
-  const courseSearchResults = courseQueries
-    .filter(query => query.isSuccess)
-    .map(query => query.data);
+  // Query result wrappers change on render. Track the underlying course revisions
+  // so browsing generated schedules does not restart the worker.
+  const courseRevision = JSON.stringify(
+    courseQueries.map((query, index) => [
+      courseCodes[index],
+      query.status,
+      query.dataUpdatedAt,
+    ]),
+  );
+  const ready =
+    courseQueries.length > 0 && courseQueries.every(query => query.isSuccess);
+  const pending = courseQueries.some(query => query.isPending);
+  const getCourses = useEffectEvent(() =>
+    courseQueries.filter(query => query.isSuccess).map(query => query.data),
+  );
+  const reportFailure = useEffectEvent(() =>
+    toast.error(t("scheduleGeneration.error")),
+  );
 
-  const handleGeneration = async () => {
+  useEffect(() => {
     if (!isGenerationMode) return;
-
     setSchedules([]);
-    if (!workerRef.current) {
-      workerRef.current = new Worker(
+    if (!ready) return;
+
+    let worker: Worker | undefined;
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      const courses = filterCoursesWithVirutalSessions(getCourses()).map(
+        course =>
+          courseToCourseWithSectionAlternatives(
+            filterExcludedSections(course, excluded),
+          ),
+      );
+      sortCoursesByNumSubSections(courses);
+      worker = new Worker(
         new URL("../../utils/generatorWorker.js", import.meta.url),
         { type: "module" },
       );
-    }
+      worker.onmessage = ({ data }) => {
+        setLoading(false);
+        if (!data.ok) reportFailure();
+        else if (data.result[0]?.length) setSchedules(data.result);
+      };
+      worker.onerror = () => {
+        setLoading(false);
+        reportFailure();
+      };
+      worker.postMessage({ input: courses });
+    }, 120);
 
-    const worker = workerRef.current;
-    setLoading(true);
-
-    worker.onmessage = e => {
-      const { ok, result } = e.data;
-      setLoading(false);
-      if (!ok) return;
-
-      // result[0] will be empty if there are search results but all components are unchecked
-      if (result.length === 0 || result[0].length === 0) {
-        toast.error(t("scheduleGeneration.noSchedules"));
-        return;
-      }
-      setSchedules(result);
+    return () => {
+      window.clearTimeout(timer);
+      worker?.terminate();
     };
-
-    const filteredVirtual =
-      filterCoursesWithVirutalSessions(courseSearchResults);
-    const filteredExcluded = filteredVirtual.map(result =>
-      filterExcludedSections(result, excluded),
-    );
-    const coursesWithAlternatives = filteredExcluded.map(result =>
-      courseToCourseWithSectionAlternatives(result),
-    );
-    sortCoursesByNumSubSections(coursesWithAlternatives);
-
-    worker.postMessage({ input: coursesWithAlternatives });
-  };
+  }, [
+    isGenerationMode,
+    selectedTerm,
+    courseRevision,
+    ready,
+    excluded,
+    setSchedules,
+  ]);
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -127,10 +145,10 @@ export function GenerationHeader() {
 
     nextSchedule();
   };
-  const { t } = useTranslation();
-
   return (
-    <div className="sticky top-0 z-10 flex w-full min-w-0 items-center justify-between gap-4 rounded-b-lg border-b bg-background px-4 py-3 lg:rounded-lg lg:border">
+    <div
+      className={`${isGenerationMode ? "flex" : "hidden lg:flex"} sticky top-0 z-10 w-full min-w-0 items-center justify-between gap-4 rounded-b-lg border-b bg-background px-4 py-3 lg:rounded-lg lg:border`}
+    >
       {width && width >= 1024 && (
         <div className="flex shrink-0 items-center justify-start gap-2 text-4xl">
           <svg
@@ -151,24 +169,30 @@ export function GenerationHeader() {
             isGenerationMode ? "visible opacity-100" : "invisible opacity-0"
           }`}
         >
-          <div className="flex h-11 items-center overflow-hidden rounded-md border bg-background shadow-sm">
+          <div className="grid h-11 grid-cols-[2.75rem_auto_2.75rem] items-stretch overflow-hidden rounded-md border bg-background shadow-sm">
             <Button
               disabled={!isGenerationMode || noSchedules}
-              className="h-11 w-9 shrink-0 rounded-none border-0 border-r px-0"
+              size="icon"
+              className="size-full rounded-none border-0"
               variant="ghost"
               onClick={handlePrevious}
             >
               <ChevronLeft className="size-4" />
             </Button>
 
-            <div className="flex h-11 items-center">
+            <div className="flex items-stretch border-x text-sm tabular-nums">
               <Input
                 onChange={handleInputChange}
-                className="h-11 w-[140px] rounded-none border-0 text-center text-sm"
+                className={`h-full rounded-none border-0 text-center text-sm shadow-none focus-visible:ring-inset ${noSchedules ? "w-32" : "w-20 sm:w-28"}`}
+                aria-label={t("scheduleGeneration.number")}
                 disabled={!isGenerationMode || noSchedules}
                 value={
                   noSchedules
-                    ? t("scheduleGeneration.noResults")
+                    ? t(
+                        (ready && loading) || pending
+                          ? "common.loading"
+                          : "scheduleGeneration.noResults",
+                      )
                     : selectedSchedule !== null
                       ? selectedSchedule + 1
                       : ""
@@ -176,7 +200,7 @@ export function GenerationHeader() {
               />
 
               {!noSchedules && (
-                <span className="flex h-11 items-center border-l px-3 text-sm text-muted-foreground">
+                <span className="flex items-center border-l px-3 whitespace-nowrap">
                   {t("scheduleGeneration.of")} {schedules.length}
                 </span>
               )}
@@ -184,31 +208,18 @@ export function GenerationHeader() {
 
             <Button
               disabled={!isGenerationMode || noSchedules}
-              className="h-11 w-9 shrink-0 rounded-none border-0 border-l px-0"
+              size="icon"
+              className="size-full rounded-none border-0"
               variant="ghost"
               onClick={handleNext}
             >
               <ChevronRight className="size-4" />
             </Button>
           </div>
-
-          <Button
-            disabled={
-              !isGenerationMode || loading || courseSearchResults.length <= 0
-            }
-            variant="default"
-            className="h-11 shrink-0 rounded-md px-5 text-base font-semibold"
-            onClick={handleGeneration}
-          >
-            {loading ? t("common.loading") : t("calendar.generate")}
-          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <LanguageSwitcherButton className="h-12 w-full" />
-        <ThemeSwitchingButton className="h-12 w-full" />
-      </div>
+      <SettingsButton className="hidden size-12 lg:inline-flex" />
     </div>
   );
 }

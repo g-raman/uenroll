@@ -6,15 +6,21 @@
     "placeholder": "Rechercher un cours..."
   },
   "scheduleGeneration": {
-    "off": "Génération d’horaire désactivée",
-    "on": "Génération d’horaire activée",
+    "error": "Impossible de générer les horaires",
+    "off": "Mode auto inactif",
+    "on": "Mode auto activé",
     "noResults": "Aucun horaire",
     "noSchedules": "Aucun horaire trouvé",
-    "of": "Horaire de ",
+    "of": "sur",
+    "number": "Numéro de l’horaire",
     "tooltip": {
       "on": "Revenir à la sélection manuelle des sections",
       "off": "Générer automatiquement tous les horaires possibles"
-    }
+    },
+    "confirmTitle": "Activer la génération d’horaires ?",
+    "confirmDescription": "Votre sélection de sections sera effacée pour permettre la génération d’horaires à partir de vos cours actuels.",
+    "cancel": "Annuler",
+    "enable": "Effacer les sections et générer"
   },
   "clearResults": {
     "button": "Effacer les résultats",
@@ -79,9 +85,13 @@
     "uoGradesZone": "Notes sur uo.grades.zone"
   },
   "calendar": {
+    "downloadCalendar": "Télécharger",
+    "copyLink": "Copier le lien",
+    "language": "Langue",
+    "theme": "Thème",
+    "settings": "Paramètres",
     "termStart": "Début du trimestre",
     "hideWeekends": "Masquer les fins de semaine",
-    "generate": "Générer",
     "days": {
       "mon": "Lun",
       "tue": "Mar",
@@ -123,7 +133,31 @@
     "nextWeek": "Semaine suivante"
   },
   "theme": {
-    "switchToLight": "Passer au mode clair",
-    "switchToDark": "Passer au mode sombre"
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "savedSchedule": {
+    "empty": "Aucun horaire enregistré",
+    "termUnavailable": "Les données des cours de ce trimestre ne sont plus disponibles.",
+    "refresh": "Actualiser les données des cours",
+    "refreshError": "Impossible d’actualiser cet horaire. Réessayez.",
+    "unsave": "Retirer des horaires enregistrés",
+    "delete": "Supprimer {{name}}",
+    "deleteError": "Impossible de supprimer cet horaire enregistré.",
+    "info": "Informations sur les horaires enregistrés",
+    "localOnly": "Les horaires sont enregistrés uniquement dans ce navigateur sur cet appareil.",
+    "name": "Modifier le nom de l’horaire",
+    "save": "Enregistrer l’horaire",
+    "open": "Horaires enregistrés",
+    "updated": "Dernière mise à jour :",
+    "success": "Horaire enregistré",
+    "error": "Impossible d’enregistrer cet horaire sur cet appareil",
+    "missingTitle": "Données de cours indisponibles",
+    "missingCourses": "Les données ne sont plus disponibles pour les cours suivants : {{courses}}.",
+    "overwritePrompt": "Remplacer cet horaire enregistré par les cours restants ?",
+    "emptyPrompt": "Il ne reste aucun cours. Supprimer cet horaire enregistré ?",
+    "cancel": "Annuler",
+    "overwrite": "Remplacer l’horaire",
+    "removeSchedule": "Supprimer l’horaire"
   }
 }

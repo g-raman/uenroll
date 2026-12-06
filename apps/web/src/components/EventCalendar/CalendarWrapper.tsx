@@ -94,7 +94,11 @@ export function CalendarWrapper() {
       <GenerationHeader />
       <div className="overflow-hidden rounded-t-md md:h-full">
         <EventCalendar
-          key={initialDate?.toString() ?? "default"}
+          key={
+            isGenerationMode
+              ? `generated-${selectedTerm}-${schedules.length > 0 ? "ready" : "empty"}`
+              : (initialDate?.toString() ?? "default")
+          }
           events={events}
           config={{ initialDate, termStart }}
         />

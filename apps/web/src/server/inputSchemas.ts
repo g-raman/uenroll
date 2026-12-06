@@ -3,6 +3,7 @@ import { z } from "zod";
 export const courseByTermAndCodeInputSchema = z.object({
   term: z.string(),
   courseCode: z.string(),
+  fresh: z.boolean().optional(),
 });
 
 export const availableCoursesByTermInputSchema = z.object({
