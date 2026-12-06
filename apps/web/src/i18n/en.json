@@ -131,6 +131,9 @@
     "switchToDark": "Switch to dark mode"
   },
   "savedSchedule": {
+    "termUnavailable": "Course data for this term is no longer available.",
+    "refresh": "Refresh course data",
+    "refreshError": "Could not refresh this schedule. Try again.",
     "unsave": "Remove from saved schedules",
     "delete": "Delete {{name}}",
     "deleteError": "Could not delete this saved schedule.",
@@ -141,6 +144,13 @@
     "open": "Open saved schedule",
     "updated": "Last updated:",
     "success": "Schedule saved",
-    "error": "Could not save this schedule on this device"
+    "error": "Could not save this schedule on this device",
+    "missingTitle": "Course data unavailable",
+    "missingCourses": "Data is no longer available for {{courses}}.",
+    "overwritePrompt": "Overwrite this saved schedule with the remaining courses?",
+    "emptyPrompt": "No courses remain. Delete this saved schedule?",
+    "cancel": "Cancel",
+    "overwrite": "Overwrite schedule",
+    "removeSchedule": "Delete schedule"
   }
 }

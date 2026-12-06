@@ -6,6 +6,7 @@ import {
   processCourse,
 } from "@repo/db/queries";
 import { publicProcedure, router } from "./trpc";
+import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
   createDbQueryCacheKey,
@@ -23,7 +24,7 @@ export const appRouter = router({
     .input(courseByTermAndCodeInputSchema)
     .query(async ({ ctx, input }) => {
       return getOrSetDbQueryCache({
-        cache: ctx.cache,
+        cache: input.fresh ? undefined : ctx.cache,
         key: createDbQueryCacheKey("course-by-term-and-code", input),
         ttlSeconds: DB_QUERY_CACHE_TTL_SECONDS.courseByTermAndCode,
         fetcher: async () => {
@@ -32,7 +33,7 @@ export const appRouter = router({
 
           if (processedCourse.isErr()) {
             throw new TRPCError({
-              code: "NOT_FOUND",
+              code: course.isErr() ? "INTERNAL_SERVER_ERROR" : "NOT_FOUND",
               message: processedCourse.error.message,
             });
           }
@@ -41,25 +42,27 @@ export const appRouter = router({
         },
       });
     }),
-  getAvailableTerms: publicProcedure.query(async ({ ctx }) => {
-    return getOrSetDbQueryCache({
-      cache: ctx.cache,
-      key: createDbQueryCacheKey("available-terms"),
-      ttlSeconds: DB_QUERY_CACHE_TTL_SECONDS.availableTerms,
-      fetcher: async () => {
-        const terms = await getAvailableTerms(ctx.db);
+  getAvailableTerms: publicProcedure
+    .input(z.object({ fresh: z.boolean() }).optional())
+    .query(async ({ ctx, input }) => {
+      return getOrSetDbQueryCache({
+        cache: input?.fresh ? undefined : ctx.cache,
+        key: createDbQueryCacheKey("available-terms"),
+        ttlSeconds: DB_QUERY_CACHE_TTL_SECONDS.availableTerms,
+        fetcher: async () => {
+          const terms = await getAvailableTerms(ctx.db);
 
-        if (terms.isErr()) {
-          throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message: terms.error.message,
-          });
-        }
+          if (terms.isErr()) {
+            throw new TRPCError({
+              code: "INTERNAL_SERVER_ERROR",
+              message: terms.error.message,
+            });
+          }
 
-        return terms.value;
-      },
-    });
-  }),
+          return terms.value;
+        },
+      });
+    }),
   getAvailableCoursesByTerm: publicProcedure
     .input(availableCoursesByTermInputSchema)
     .query(async ({ ctx, input }) => {

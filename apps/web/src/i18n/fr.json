@@ -131,6 +131,9 @@
     "switchToDark": "Passer au mode sombre"
   },
   "savedSchedule": {
+    "termUnavailable": "Les données des cours de ce trimestre ne sont plus disponibles.",
+    "refresh": "Actualiser les données des cours",
+    "refreshError": "Impossible d’actualiser cet horaire. Réessayez.",
     "unsave": "Retirer des horaires enregistrés",
     "delete": "Supprimer {{name}}",
     "deleteError": "Impossible de supprimer cet horaire enregistré.",
@@ -141,6 +144,13 @@
     "open": "Ouvrir l’horaire enregistré",
     "updated": "Dernière mise à jour :",
     "success": "Horaire enregistré",
-    "error": "Impossible d’enregistrer cet horaire sur cet appareil"
+    "error": "Impossible d’enregistrer cet horaire sur cet appareil",
+    "missingTitle": "Données de cours indisponibles",
+    "missingCourses": "Les données ne sont plus disponibles pour les cours suivants : {{courses}}.",
+    "overwritePrompt": "Remplacer cet horaire enregistré par les cours restants ?",
+    "emptyPrompt": "Il ne reste aucun cours. Supprimer cet horaire enregistré ?",
+    "cancel": "Annuler",
+    "overwrite": "Remplacer l’horaire",
+    "removeSchedule": "Supprimer l’horaire"
   }
 }

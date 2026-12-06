@@ -1,3 +1,17 @@
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@repo/ui/components/alert-dialog";
+import { TRPCClientError } from "@trpc/client";
+import type { CourseSearchResult } from "@repo/db/types";
+import { useTRPC } from "@/router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useDataParam } from "@/hooks/useDataParam";
 import { useTermParam } from "@/hooks/useTermParam";
 import {
@@ -21,7 +35,7 @@ import {
   TooltipTrigger,
 } from "@repo/ui/components/tooltip";
 import moment from "moment";
-import { ChevronDown, Info, Star, Trash2 } from "lucide-react";
+import { ChevronDown, Info, RefreshCw, Star, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -111,8 +125,26 @@ function readSchedules() {
   return records;
 }
 
+function deleteStoredSchedule(id: string) {
+  const legacy = readSnapshot(storageKey);
+  if (legacy && scheduleHash(legacy.term, legacy.selected) === id) {
+    localStorage.removeItem(storageKey);
+  }
+  localStorage.removeItem(storagePrefix + id);
+}
+
+type CourseRefresh = {
+  id: string;
+  courses: CourseSearchResult[];
+  missing: string[];
+};
+
 export function SavedSchedule({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [pending, setPending] = useState<CourseRefresh | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [records, setRecords] = useState<Record<string, Snapshot>>({});
   const [term, setTerm] = useTermParam();
   const [data, setData] = useDataParam();
@@ -156,6 +188,92 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  async function refresh() {
+    if (!saved || refreshing) return;
+    setRefreshing(true);
+    try {
+      const terms = await queryClient.fetchQuery(
+        trpc.getAvailableTerms.queryOptions({ fresh: true }, { staleTime: 0 }),
+      );
+      if (!terms.some(term => term.value === saved.term)) {
+        toast.warning(t("savedSchedule.termUnavailable"));
+        return;
+      }
+      const codes = Object.keys(saved.selected);
+      const results = await Promise.all(
+        codes.map(async courseCode => {
+          try {
+            return await queryClient.fetchQuery(
+              trpc.getCourseByTermAndCourseCode.queryOptions(
+                { term: saved.term, courseCode, fresh: true },
+                { staleTime: 0, retry: false },
+              ),
+            );
+          } catch (error) {
+            if (
+              error instanceof TRPCClientError &&
+              error.data?.code === "NOT_FOUND"
+            )
+              return null;
+            throw error;
+          }
+        }),
+      );
+      const result = {
+        id: hash,
+        courses: results.filter(course => course !== null),
+        missing: codes.filter((_, index) => results[index] === null),
+      };
+      if (result.missing.length) setPending(result);
+      else applyRefresh(result);
+    } catch {
+      toast.error(t("savedSchedule.refreshError"));
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  function applyRefresh(result: CourseRefresh) {
+    try {
+      const records = readSchedules();
+      const latest = records[result.id];
+      if (!latest) return;
+      const selected = { ...latest.selected };
+      for (const code of result.missing) delete selected[code];
+      const newId = scheduleHash(latest.term, selected);
+      if (result.courses.length) {
+        localStorage.setItem(
+          storagePrefix + newId,
+          JSON.stringify({
+            ...(records[newId] ?? latest),
+            selected,
+            updatedAt: new Date().toISOString(),
+          }),
+        );
+      }
+      if (newId !== result.id) deleteStoredSchedule(result.id);
+      setRecords(readSchedules());
+      if (result.missing.length && hash === result.id) {
+        resetSchedules();
+        if (generating) toggleMode();
+        void setData(result.courses.length ? selected : null);
+      }
+      for (const course of result.courses) {
+        queryClient.setQueryData(
+          trpc.getCourseByTermAndCourseCode.queryKey({
+            term: latest.term,
+            courseCode: course.courseCode,
+          }),
+          course,
+        );
+      }
+    } catch {
+      toast.error(t("savedSchedule.refreshError"));
+    } finally {
+      setPending(null);
+    }
+  }
+
   function save() {
     if (!hash || !selected || saved) return;
     const snapshot = { term, selected, updatedAt: new Date().toISOString() };
@@ -183,11 +301,7 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
 
   function remove(id: string) {
     try {
-      const legacy = readSnapshot(storageKey);
-      if (legacy && scheduleHash(legacy.term, legacy.selected) === id) {
-        localStorage.removeItem(storageKey);
-      }
-      localStorage.removeItem(storagePrefix + id);
+      deleteStoredSchedule(id);
       setRecords(readSchedules());
     } catch {
       toast.error(t("savedSchedule.deleteError"));
@@ -205,14 +319,63 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      {pending && pending.id === hash && saved && (
+        <AlertDialog
+          open
+          onOpenChange={open => {
+            if (!open) setPending(null);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {t("savedSchedule.missingTitle")}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("savedSchedule.missingCourses", {
+                  courses: pending.missing.join(", "),
+                })}{" "}
+                {t(
+                  pending.courses.length
+                    ? "savedSchedule.overwritePrompt"
+                    : "savedSchedule.emptyPrompt",
+                )}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("savedSchedule.cancel")}</AlertDialogCancel>
+              <AlertDialogAction onClick={() => applyRefresh(pending)}>
+                {t(
+                  pending.courses.length
+                    ? "savedSchedule.overwrite"
+                    : "savedSchedule.removeSchedule",
+                )}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
       <div className="ml-auto flex max-w-full min-w-0 items-center gap-2">
         {savedEntries.length > 0 && (
           <Tooltip>
             <TooltipTrigger
               className="-mr-2 inline-flex h-10 shrink-0 items-center justify-center rounded-sm px-1.5 focus-visible:outline-2 focus-visible:outline-ring"
-              aria-label={t("savedSchedule.info")}
+              aria-label={t(
+                saved ? "savedSchedule.refresh" : "savedSchedule.info",
+              )}
+              aria-busy={saved && refreshing}
+              onClick={saved ? refresh : undefined}
             >
-              <Info className="size-4" aria-hidden="true" />
+              {saved ? (
+                <RefreshCw
+                  className={
+                    refreshing ? "size-4 motion-safe:animate-spin" : "size-4"
+                  }
+                  aria-hidden="true"
+                />
+              ) : (
+                <Info className="size-4" aria-hidden="true" />
+              )}
             </TooltipTrigger>
             <TooltipContent className="max-w-64">
               <p>{t("savedSchedule.localOnly")}</p>
