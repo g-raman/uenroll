@@ -77,3 +77,32 @@ export const filterExcludedSections = (
 
   return newCourse;
 };
+
+// Keep required component types even when a professor exclusion removes
+// their last section. Such a course has no complete schedule.
+export function filterCourseByProfessor(
+  course: ColouredCourse,
+  excluded: string[] = [],
+) {
+  if (!excluded.length) return course;
+  const required = new Set<string>();
+  const available = new Set<string>();
+  const sections = Object.fromEntries(
+    Object.entries(course.sections).map(([key, items]) => [
+      key,
+      items.filter(item => {
+        if (!item.subSection) return false;
+        required.add(item.type);
+        if (
+          item.sessions.some(session =>
+            excluded.includes(session.instructor.trim()),
+          )
+        )
+          return false;
+        available.add(item.type);
+        return true;
+      }),
+    ]),
+  );
+  return available.size === required.size ? { ...course, sections } : null;
+}

@@ -10,6 +10,7 @@ import {
 import {
   courseToCourseWithSectionAlternatives,
   filterExcludedSections,
+  filterCourseByProfessor,
 } from "@/utils/mappers/course";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
@@ -25,7 +26,13 @@ import { useScreenSize } from "@/hooks/useScreenSize";
 import { useTranslation } from "react-i18next";
 import { SettingsButton } from "../Buttons/SettingsButton";
 
+import { TimeBlockFilter, type TimeBlock } from "./TimeBlockFilter";
+
 export function GenerationHeader() {
+  const [blocks, setBlocks] = useState<TimeBlock[]>([]);
+  const [excludedProfessors, setExcludedProfessors] = useState<
+    Record<string, string[]>
+  >({});
   const [loading, setLoading] = useState(false);
   const { t } = useTranslation();
 
@@ -71,18 +78,29 @@ export function GenerationHeader() {
 
   useEffect(() => {
     if (!isGenerationMode) return;
-    setSchedules([]);
-    if (!ready) return;
+    if (!ready) {
+      setSchedules([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
 
     let worker: Worker | undefined;
     const timer = window.setTimeout(() => {
-      setLoading(true);
-      const courses = filterCoursesWithVirutalSessions(getCourses()).map(
-        course =>
-          courseToCourseWithSectionAlternatives(
-            filterExcludedSections(course, excluded),
-          ),
-      );
+      const courses = [];
+      for (const course of filterCoursesWithVirutalSessions(getCourses())) {
+        const eligible = filterCourseByProfessor(
+          filterExcludedSections(course, excluded),
+          excludedProfessors[course.courseCode],
+        );
+        if (!eligible) {
+          setSchedules([]);
+          setLoading(false);
+          return;
+        }
+        courses.push(courseToCourseWithSectionAlternatives(eligible));
+      }
       sortCoursesByNumSubSections(courses);
       worker = new Worker(
         new URL("../../utils/generatorWorker.js", import.meta.url),
@@ -90,14 +108,15 @@ export function GenerationHeader() {
       );
       worker.onmessage = ({ data }) => {
         setLoading(false);
+        setSchedules(data.ok && data.result[0]?.length ? data.result : []);
         if (!data.ok) reportFailure();
-        else if (data.result[0]?.length) setSchedules(data.result);
       };
       worker.onerror = () => {
+        setSchedules([]);
         setLoading(false);
         reportFailure();
       };
-      worker.postMessage({ input: courses });
+      worker.postMessage({ input: courses, blocks });
     }, 120);
 
     return () => {
@@ -110,6 +129,8 @@ export function GenerationHeader() {
     courseRevision,
     ready,
     excluded,
+    excludedProfessors,
+    blocks,
     setSchedules,
   ]);
 
@@ -169,7 +190,10 @@ export function GenerationHeader() {
             isGenerationMode ? "visible opacity-100" : "invisible opacity-0"
           }`}
         >
-          <div className="grid h-11 grid-cols-[2.75rem_auto_2.75rem] items-stretch overflow-hidden rounded-md border bg-background shadow-sm">
+          <div
+            aria-busy={loading || pending}
+            className="grid h-11 w-52 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-stretch overflow-hidden rounded-md border bg-background shadow-sm sm:w-64"
+          >
             <Button
               disabled={!isGenerationMode || noSchedules}
               size="icon"
@@ -183,7 +207,7 @@ export function GenerationHeader() {
             <div className="flex items-stretch border-x text-sm tabular-nums">
               <Input
                 onChange={handleInputChange}
-                className={`h-full rounded-none border-0 text-center text-sm shadow-none focus-visible:ring-inset ${noSchedules ? "w-32" : "w-20 sm:w-28"}`}
+                className="h-full min-w-0 flex-1 rounded-none border-0 text-center text-sm shadow-none focus-visible:ring-inset"
                 aria-label={t("scheduleGeneration.number")}
                 disabled={!isGenerationMode || noSchedules}
                 value={
@@ -216,6 +240,27 @@ export function GenerationHeader() {
               <ChevronRight className="size-4" />
             </Button>
           </div>
+          {isGenerationMode && (
+            <TimeBlockFilter
+              blocks={blocks}
+              onChange={setBlocks}
+              courses={courseQueries.flatMap(query =>
+                query.data ? [query.data] : [],
+              )}
+              excludedProfessors={excludedProfessors}
+              onProfessorChange={(code, name, checked) =>
+                setExcludedProfessors(previous => {
+                  const names = previous[code] ?? [];
+                  return {
+                    ...previous,
+                    [code]: checked
+                      ? names.filter(item => item !== name)
+                      : [...names, name],
+                  };
+                })
+              }
+            />
+          )}
         </div>
       </div>
 
