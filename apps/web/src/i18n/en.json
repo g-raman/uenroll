@@ -17,6 +17,8 @@
     "professorsExcluded": "{{excluded}} of {{total}} excluded",
     "noProfessors": "No professors available for the selected courses.",
     "professors": "Professors",
+    "blocked": "Blocked",
+    "calendarBlock": "Blocked · {{from}}–{{to}}",
     "blockedTimes": "Blocked times",
     "from": "From",
     "to": "To",

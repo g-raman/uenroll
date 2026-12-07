@@ -19,21 +19,46 @@ export function EventBlock({ event, popoverDisabled }: EventBlockProps) {
           width: `${event.width}%`,
         }}
       >
-        <div
-          className={`h-full space-y-1 rounded-md border-l-4 px-1 py-2 text-xs ${event.backgroundColour}`}
-        >
-          <p className="truncate leading-tight">
-            <span className="font-semibold">{event.title}</span>&nbsp;
-            <span className="font-normal">
-              - {event.subSection} ({event.type})
-            </span>
-          </p>
-
-          <p className="truncate leading-tight font-light">
-            {formatTime(event.start)} - {formatTime(event.end)}
-          </p>
-        </div>
+        <CalendarItemCard
+          colour={event.backgroundColour}
+          title={event.title}
+          detail={`- ${event.subSection} (${event.type})`}
+          from={formatTime(event.start)}
+          to={formatTime(event.end)}
+        />
       </div>
     </EventPopover>
+  );
+}
+
+export function CalendarItemCard({
+  colour,
+  title,
+  detail,
+  from,
+  to,
+}: {
+  colour: string;
+  title: string;
+  detail?: string;
+  from: string;
+  to: string;
+}) {
+  return (
+    <div
+      className={`h-full space-y-1 rounded-md border-l-4 px-1 py-2 text-xs ${colour}`}
+    >
+      <p className="truncate leading-tight">
+        <span className="font-semibold">{title}</span>
+        {detail && (
+          <>
+             <span className="font-normal">{detail}</span>
+          </>
+        )}
+      </p>
+      <p className="truncate leading-tight font-light">
+        {from} - {to}
+      </p>
+    </div>
   );
 }

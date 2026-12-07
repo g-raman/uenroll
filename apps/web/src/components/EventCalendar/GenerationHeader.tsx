@@ -26,10 +26,16 @@ import { useScreenSize } from "@/hooks/useScreenSize";
 import { useTranslation } from "react-i18next";
 import { SettingsButton } from "../Buttons/SettingsButton";
 
-import { TimeBlockFilter, type TimeBlock } from "./TimeBlockFilter";
+import type { TimeBlock } from "./types";
+import { TimeBlockFilter } from "./TimeBlockFilter";
 
-export function GenerationHeader() {
-  const [blocks, setBlocks] = useState<TimeBlock[]>([]);
+export function GenerationHeader({
+  blocks,
+  setBlocks,
+}: {
+  blocks: TimeBlock[];
+  setBlocks: (blocks: TimeBlock[]) => void;
+}) {
   const [excludedProfessors, setExcludedProfessors] = useState<
     Record<string, string[]>
   >({});

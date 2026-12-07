@@ -6,6 +6,7 @@ import {
   AccordionContent,
 } from "@repo/ui/components/accordion";
 import { ToggleGroup, ToggleGroupItem } from "@repo/ui/components/toggle-group";
+import type { TimeBlock } from "./types";
 import type { ColouredCourse } from "@/types/Types";
 import { Checkbox } from "@repo/ui/components/checkbox";
 import { Button } from "@repo/ui/components/button";
@@ -30,12 +31,6 @@ const dayOptions = [
   ),
   "all",
 ];
-
-export interface TimeBlock {
-  day: string;
-  from: string;
-  to: string;
-}
 
 export function TimeBlockFilter({
   blocks,
@@ -105,7 +100,11 @@ export function TimeBlockFilter({
       0,
     );
   return (
-    <Popover>
+    <Popover
+      onOpenChange={open => {
+        if (!open) setAddingBlock(false);
+      }}
+    >
       <PopoverTrigger
         render={
           <Button
@@ -140,13 +139,13 @@ export function TimeBlockFilter({
         <Tabs.Root defaultValue="times" className="flex min-h-0 flex-col gap-3">
           <Tabs.List
             aria-label={t("scheduleGeneration.filters")}
-            className="grid shrink-0 grid-cols-2 rounded-lg bg-muted p-1"
+            className="grid h-9 shrink-0 grid-cols-2 divide-x divide-input overflow-hidden rounded-lg border border-input bg-background shadow-xs dark:bg-input/32"
           >
             {(["times", "professors"] as const).map(tab => (
               <Tabs.Tab
                 key={tab}
                 value={tab}
-                className="rounded-md px-2 py-1.5 text-sm text-muted-foreground data-active:bg-background data-active:font-medium data-active:text-foreground data-active:shadow-sm"
+                className="px-2 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset data-active:bg-accent data-active:text-accent-foreground"
               >
                 {t(
                   tab === "times"
@@ -158,33 +157,6 @@ export function TimeBlockFilter({
           </Tabs.List>
           <Tabs.Panel value="times" className="min-h-0 overflow-y-auto">
             <div className="grid gap-3">
-              {blocks.length > 0 && (
-                <ul className="divide-y">
-                  {blocks.map(block => (
-                    <li
-                      key={block.day + block.from + block.to}
-                      className="flex items-center justify-between"
-                    >
-                      <span>
-                        {dayLabel(block.day)} · {block.from} – {block.to}
-                      </span>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={t("scheduleGeneration.removeBlock", {
-                          ...block,
-                          day: dayLabel(block.day),
-                        })}
-                        onClick={() =>
-                          onChange(blocks.filter(item => item !== block))
-                        }
-                      >
-                        <X />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
               {addingBlock || !blocks.length ? (
                 <form
                   className="grid grid-cols-2 gap-3"
@@ -194,7 +166,7 @@ export function TimeBlockFilter({
                     onChange([...blocks, { day, from, to }]);
                     setStart(null);
                     setEnd(null);
-                    setAddingBlock(false);
+                    setAddingBlock(true);
                   }}
                 >
                   <fieldset className="col-span-2 min-w-0">
@@ -269,6 +241,33 @@ export function TimeBlockFilter({
                 <Button variant="outline" onClick={() => setAddingBlock(true)}>
                   {t("scheduleGeneration.addBlock")}
                 </Button>
+              )}
+              {blocks.length > 0 && (
+                <ul className="max-h-40 divide-y overflow-y-auto">
+                  {blocks.map(block => (
+                    <li
+                      key={block.day + block.from + block.to}
+                      className="flex items-center justify-between"
+                    >
+                      <span>
+                        {dayLabel(block.day)} · {block.from} – {block.to}
+                      </span>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={t("scheduleGeneration.removeBlock", {
+                          ...block,
+                          day: dayLabel(block.day),
+                        })}
+                        onClick={() =>
+                          onChange(blocks.filter(item => item !== block))
+                        }
+                      >
+                        <X />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </Tabs.Panel>

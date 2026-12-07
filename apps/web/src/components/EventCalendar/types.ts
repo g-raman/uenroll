@@ -14,7 +14,14 @@ export interface EventCalendarConfig {
   hideWeekends?: boolean;
 }
 
+export interface TimeBlock {
+  day: string;
+  from: string;
+  to: string;
+}
+
 export interface EventCalendarProps {
+  blocks?: TimeBlock[];
   events: CalendarEvent[];
   config: EventCalendarConfig;
 }

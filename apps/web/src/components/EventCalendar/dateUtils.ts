@@ -24,7 +24,9 @@ export function formatHour(hour: number): string {
   return `${hour - 12} PM`;
 }
 
-export function formatTime(zonedDateTime: Temporal.ZonedDateTime): string {
+export function formatTime(
+  zonedDateTime: Pick<Temporal.PlainTime, "hour" | "minute">,
+): string {
   const hour = zonedDateTime.hour;
   const minute = zonedDateTime.minute;
   const period = hour >= 12 ? "PM" : "AM";

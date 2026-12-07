@@ -17,6 +17,8 @@
     "professorsExcluded": "{{excluded}} sur {{total}} exclus",
     "noProfessors": "Aucun professeur disponible pour les cours sélectionnés.",
     "professors": "Professeurs",
+    "blocked": "Bloqué",
+    "calendarBlock": "Bloqué · {{from}}–{{to}}",
     "blockedTimes": "Plages bloquées",
     "from": "De",
     "to": "À",
