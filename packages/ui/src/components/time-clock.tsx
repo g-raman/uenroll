@@ -1,4 +1,5 @@
 "use client";
+import { useTimePickerSettings } from "./time-picker-settings";
 
 import * as React from "react";
 
@@ -76,6 +77,7 @@ function TimeClock({
   shouldDisableTime,
   className,
 }: TimeClockProps) {
+  const { snapHourToZero } = useTimePickerSettings();
   const [uncontrolled, setUncontrolled] = React.useState<Date | null>(
     defaultValue,
   );
@@ -128,7 +130,8 @@ function TimeClock({
     (raw: number, selection: SelectionState) => {
       if (disabled || readOnly) return;
       let next = date;
-      if (view === "hours") next = applyHours(date, raw, ampm, meridiem);
+      if (view === "hours")
+        next = applyHours(date, raw, ampm, meridiem, snapHourToZero);
       if (view === "minutes") next = applyMinutes(date, raw);
       if (view === "seconds") next = applySeconds(date, raw);
       if (isTimeDisabled(next, view, validation)) return;
@@ -139,6 +142,7 @@ function TimeClock({
       ampm,
       date,
       disabled,
+      snapHourToZero,
       goToNextView,
       meridiem,
       readOnly,
@@ -165,7 +169,7 @@ function TimeClock({
       return [
         ...Array.from({ length: 12 }, (_, i) => {
           const hour = i === 0 ? 12 : i;
-          const next = applyHours(date, hour, false, meridiem);
+          const next = applyHours(date, hour, false, meridiem, snapHourToZero);
           return {
             label: pad2(hour),
             value: hour,
@@ -176,7 +180,7 @@ function TimeClock({
         }),
         ...Array.from({ length: 12 }, (_, i) => {
           const hour = i === 0 ? 0 : i + 12;
-          const next = applyHours(date, hour, false, meridiem);
+          const next = applyHours(date, hour, false, meridiem, snapHourToZero);
           return {
             label: pad2(hour),
             value: hour,
@@ -190,7 +194,13 @@ function TimeClock({
     if (view === "hours") {
       return Array.from({ length: 12 }, (_, i) => {
         const hour = i + 1;
-        const next = applyHours(date, hour % 12, true, meridiem);
+        const next = applyHours(
+          date,
+          hour % 12,
+          true,
+          meridiem,
+          snapHourToZero,
+        );
         return {
           label: String(hour),
           value: hour % 12,
@@ -212,7 +222,7 @@ function TimeClock({
         disabled: isTimeDisabled(next, view, validation),
       };
     });
-  }, [ampm, date, meridiem, validation, view]);
+  }, [ampm, date, meridiem, validation, view, snapHourToZero]);
 
   const selectedId = `time-clock-${view}-${viewValue}`;
   const formatted = formatTime(value, ampm, views);
@@ -340,6 +350,7 @@ function ClockFace({
   viewValue: number;
   value: Date | null;
 }) {
+  const { labels } = useTimePickerSettings();
   const maskRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
   const isMoving = React.useRef(false);
@@ -490,11 +501,7 @@ function ClockFace({
         role="listbox"
         tabIndex={disabled ? -1 : 0}
         aria-activedescendant={value ? selectedId : undefined}
-        aria-label={
-          formatted
-            ? `Select ${view}. Selected time is ${formatted}`
-            : `Select ${view}`
-        }
+        aria-label={[labels[view], formatted].filter(Boolean).join(", ")}
         className="pointer-events-none absolute inset-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         onKeyDown={handleKeyDown}
       >

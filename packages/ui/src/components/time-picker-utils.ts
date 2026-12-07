@@ -103,15 +103,17 @@ export function applyHours(
   hours: number,
   ampm: boolean,
   meridiem: Meridiem,
+  snapHourToZero = false,
 ) {
   const next = new Date(date.getTime());
+  if (snapHourToZero) next.setMinutes(0, 0, 0);
   if (!ampm) {
-    next.setHours(hours, 0, 0, 0);
+    next.setHours(hours);
     return next;
   }
   let nextHours = hours % 12;
   if (meridiem === "pm") nextHours += 12;
-  next.setHours(nextHours, 0, 0, 0);
+  next.setHours(nextHours);
   return next;
 }
 
@@ -195,12 +197,5 @@ export function getTimeValidationError(
   ) {
     return "shouldDisableTime";
   }
-  return null;
-}
-
-export function timeErrorMessage(error: TimeValidationError) {
-  if (error === "minTime") return "Pick a later time.";
-  if (error === "maxTime") return "Pick an earlier time.";
-  if (error === "shouldDisableTime") return "That time is not available.";
   return null;
 }

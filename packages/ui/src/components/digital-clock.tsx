@@ -1,4 +1,5 @@
 "use client";
+import { useTimePickerSettings } from "./time-picker-settings";
 
 import * as React from "react";
 
@@ -56,6 +57,7 @@ function DigitalClock({
   maxTime,
   className,
 }: DigitalClockProps) {
+  const { labels } = useTimePickerSettings();
   const [uncontrolled, setUncontrolled] = React.useState<Date | null>(
     defaultValue,
   );
@@ -107,27 +109,33 @@ function DigitalClock({
     if (autoFocus) active.focus({ preventScroll: true });
   }, [autoFocus, value]);
 
-  const focusedIndex = Math.max(
-    0,
-    options.findIndex(option => sameTime(option, value, ["hours", "minutes"])),
+  const selectedIndex = options.findIndex(
+    option =>
+      !isDisabledOption(option) &&
+      sameTime(option, value, ["hours", "minutes"]),
   );
-
+  const focusedIndex =
+    selectedIndex >= 0
+      ? selectedIndex
+      : options.findIndex(option => !isDisabledOption(option));
   const handleKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
-    const children =
-      listRef.current?.querySelectorAll<HTMLElement>('[role="option"]');
-    if (!children?.length) return;
-    const current = Array.from(children).findIndex(
-      child => child === event.currentTarget.ownerDocument.activeElement,
+    const steps: Record<string, number> = {
+      ArrowUp: -1,
+      ArrowDown: 1,
+      PageUp: -5,
+      PageDown: 5,
+    };
+    const step = steps[event.key];
+    if (!step) return;
+    const options = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>(
+        'button[role="option"]:enabled',
+      ),
     );
-    const index = current === -1 ? focusedIndex : current;
-    if (event.key === "PageUp") {
-      children[Math.max(0, index - 5)]?.focus();
-      event.preventDefault();
-    }
-    if (event.key === "PageDown") {
-      children[Math.min(children.length - 1, index + 5)]?.focus();
-      event.preventDefault();
-    }
+    const index = options.indexOf(event.target as HTMLButtonElement);
+    if (index < 0) return;
+    event.preventDefault();
+    options[Math.min(options.length - 1, Math.max(0, index + step))]?.focus();
   };
 
   return (
@@ -142,7 +150,7 @@ function DigitalClock({
       <ul
         ref={listRef}
         role="listbox"
-        aria-label="Select time"
+        aria-label={labels.selectTime}
         className="flex flex-col py-1"
         onKeyDown={handleKeyDown}
       >
@@ -151,10 +159,7 @@ function DigitalClock({
           if (skipDisabled && optionDisabled) return null;
           const selected = sameTime(option, value, ["hours", "minutes"]);
           const formatted = formatTime(option, ampm);
-          const tabIndex =
-            index === focusedIndex || (focusedIndex === -1 && index === 0)
-              ? 0
-              : -1;
+          const tabIndex = index === focusedIndex ? 0 : -1;
           return (
             <li
               key={`${option.getHours()}-${option.getMinutes()}`}

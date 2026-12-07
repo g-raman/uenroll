@@ -5,6 +5,21 @@
   "search": {
     "placeholder": "Search for a course..."
   },
+  "timePicker": {
+    "time": "Time",
+    "selectTime": "Select time",
+    "chooseTime": "Choose time",
+    "clearTime": "Clear time",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "meridiem": "AM/PM",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "minTime": "Pick a later time.",
+    "maxTime": "Pick an earlier time.",
+    "shouldDisableTime": "That time is not available."
+  },
   "scheduleGeneration": {
     "hour": "Hour",
     "minute": "Minute",

@@ -5,6 +5,21 @@
   "search": {
     "placeholder": "Rechercher un cours..."
   },
+  "timePicker": {
+    "time": "Heure",
+    "selectTime": "Sélectionner une heure",
+    "chooseTime": "Choisir une heure",
+    "clearTime": "Effacer l’heure",
+    "hours": "Heures",
+    "minutes": "Minutes",
+    "seconds": "Secondes",
+    "meridiem": "AM/PM",
+    "cancel": "Annuler",
+    "ok": "OK",
+    "minTime": "Choisissez une heure plus tardive.",
+    "maxTime": "Choisissez une heure plus tôt.",
+    "shouldDisableTime": "Cette heure est indisponible."
+  },
   "scheduleGeneration": {
     "hour": "Heure",
     "minute": "Minute",

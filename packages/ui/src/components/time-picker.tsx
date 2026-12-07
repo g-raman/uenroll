@@ -1,4 +1,5 @@
 "use client";
+import { useTimePickerSettings } from "./time-picker-settings";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
@@ -159,6 +160,7 @@ function DesktopTimePicker({
   skipDisabled = false,
   ...chrome
 }: TimePickerProps) {
+  const { labels } = useTimePickerSettings();
   const [current, setCurrent] = useControllableTime({
     value,
     defaultValue,
@@ -222,7 +224,7 @@ function DesktopTimePicker({
             <PopoverPrimitive.Trigger
               disabled={disabled}
               nativeButton
-              aria-label="Choose time"
+              aria-label={labels.chooseTime}
               className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ClockIcon className="size-4" />
@@ -286,7 +288,7 @@ function DesktopTimePicker({
                     setOpen(false);
                   }}
                 >
-                  Cancel
+                  {labels.cancel}
                 </button>
                 <button
                   type="button"
@@ -297,7 +299,7 @@ function DesktopTimePicker({
                     setOpen(false);
                   }}
                 >
-                  OK
+                  {labels.ok}
                 </button>
               </div>
             </PopoverPrimitive.Popup>
@@ -326,6 +328,7 @@ function MobileTimePicker({
   onOpenChange,
   ...chrome
 }: TimePickerProps) {
+  const { labels } = useTimePickerSettings();
   const [current, setCurrent] = useControllableTime({
     value,
     defaultValue,
@@ -369,7 +372,7 @@ function MobileTimePicker({
           <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
           <div className="fixed inset-0 z-50 grid place-items-end p-0 sm:place-items-center sm:p-4">
             <DialogPrimitive.Popup
-              aria-label="Select time"
+              aria-label={labels.selectTime}
               className={cn(
                 "w-full max-w-sm overflow-hidden border bg-popover text-popover-foreground shadow-lg outline-none sm:rounded-2xl",
                 "data-ending-style:opacity-0 data-starting-style:opacity-0 max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4",
@@ -483,6 +486,7 @@ function PickerBody({
   maxTime?: Date;
   shouldDisableTime?: (value: Date, view: TimeView) => boolean;
 }) {
+  const { labels } = useTimePickerSettings();
   const titleId = React.useId();
   const [view, setView] = React.useState<TimeView>(
     openTo ?? views[0] ?? "hours",
@@ -499,13 +503,13 @@ function PickerBody({
             id={titleId}
             className="text-[11px] font-medium tracking-[0.12em] text-primary-foreground/70 uppercase"
           >
-            Select time
+            {labels.selectTime}
           </h2>
           <div className="flex items-baseline text-[2.5rem] leading-none font-semibold tracking-tight tabular-nums">
             {views.includes("hours") ? (
               <ToolbarUnit
                 active={view === "hours"}
-                label="Hours"
+                label={labels.hours}
                 onClick={() => setView("hours")}
               >
                 {empty
@@ -518,7 +522,7 @@ function PickerBody({
                 <span className="px-0.5 text-primary-foreground/50">:</span>
                 <ToolbarUnit
                   active={view === "minutes"}
-                  label="Minutes"
+                  label={labels.minutes}
                   onClick={() => setView("minutes")}
                 >
                   {empty ? "--" : pad2(date.getMinutes())}
@@ -530,7 +534,7 @@ function PickerBody({
                 <span className="px-0.5 text-primary-foreground/50">:</span>
                 <ToolbarUnit
                   active={view === "seconds"}
-                  label="Seconds"
+                  label={labels.seconds}
                   onClick={() => setView("seconds")}
                 >
                   {empty ? "--" : pad2(date.getSeconds())}
@@ -592,14 +596,14 @@ function PickerBody({
           className="rounded-md px-3 py-1.5 text-sm font-medium text-foreground/80 hover:bg-accent hover:text-foreground"
           onClick={onCancel}
         >
-          Cancel
+          {labels.cancel}
         </button>
         <button
           type="button"
           className="rounded-md px-3 py-1.5 text-sm font-medium text-foreground/80 hover:bg-accent hover:text-foreground"
           onClick={onOk}
         >
-          OK
+          {labels.ok}
         </button>
       </div>
     </div>

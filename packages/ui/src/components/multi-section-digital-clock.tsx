@@ -1,4 +1,5 @@
 "use client";
+import { useTimePickerSettings } from "./time-picker-settings";
 
 import * as React from "react";
 
@@ -63,6 +64,7 @@ function MultiSectionDigitalClock({
   shouldDisableTime,
   className,
 }: MultiSectionDigitalClockProps) {
+  const { labels, snapHourToZero } = useTimePickerSettings();
   const [uncontrolled, setUncontrolled] = React.useState<Date | null>(
     defaultValue,
   );
@@ -102,9 +104,15 @@ function MultiSectionDigitalClock({
         : date.getHours();
     columns.push({
       key: "hours",
-      label: "Hours",
+      label: labels.hours,
       items: hourOptions(ampm, steps.hours).flatMap(hour => {
-        const next = applyHours(date, ampm ? hour % 12 : hour, ampm, meridiem);
+        const next = applyHours(
+          date,
+          ampm ? hour % 12 : hour,
+          ampm,
+          meridiem,
+          snapHourToZero,
+        );
         const optionDisabled = isTimeDisabled(next, "hours", validation);
         if (skipDisabled && optionDisabled) return [];
         return [
@@ -123,7 +131,7 @@ function MultiSectionDigitalClock({
     const selectedMinute = empty ? null : date.getMinutes();
     columns.push({
       key: "minutes",
-      label: "Minutes",
+      label: labels.minutes,
       items: range(60, steps.minutes).flatMap(minute => {
         const next = applyMinutes(date, minute);
         const optionDisabled = isTimeDisabled(next, "minutes", validation);
@@ -144,7 +152,7 @@ function MultiSectionDigitalClock({
     const selectedSecond = empty ? null : date.getSeconds();
     columns.push({
       key: "seconds",
-      label: "Seconds",
+      label: labels.seconds,
       items: range(60, steps.seconds).flatMap(second => {
         const next = applySeconds(date, second);
         const optionDisabled = isTimeDisabled(next, "seconds", validation);
@@ -164,7 +172,7 @@ function MultiSectionDigitalClock({
   if (ampm) {
     columns.push({
       key: "meridiem",
-      label: "Meridiem",
+      label: labels.meridiem,
       items: (["am", "pm"] as Meridiem[]).flatMap(nextMeridiem => {
         const next = applyMeridiem(date, nextMeridiem);
         const optionDisabled = isTimeDisabled(next, "hours", validation);

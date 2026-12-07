@@ -1,3 +1,4 @@
+import { TimePickerSettings } from "@repo/ui/components/time-picker-settings";
 import { Tabs } from "@repo/ui/components/tabs";
 import {
   Accordion,
@@ -222,22 +223,43 @@ export function TimeBlockFilter({
                       })}
                     </ToggleGroup>
                   </fieldset>
-                  <TimePicker
-                    className="min-w-0 [&>div]:min-w-0"
-                    label={t("scheduleGeneration.from")}
-                    ampm={ampm}
-                    timeSteps={{ minutes: 1 }}
-                    value={start}
-                    onChange={setStart}
-                  />
-                  <TimePicker
-                    className="min-w-0 [&>div]:min-w-0"
-                    label={t("scheduleGeneration.to")}
-                    ampm={ampm}
-                    timeSteps={{ minutes: 1 }}
-                    value={end}
-                    onChange={setEnd}
-                  />
+                  <TimePickerSettings.Provider
+                    value={{
+                      labels: {
+                        time: t("timePicker.time"),
+                        selectTime: t("timePicker.selectTime"),
+                        chooseTime: t("timePicker.chooseTime"),
+                        clearTime: t("timePicker.clearTime"),
+                        hours: t("timePicker.hours"),
+                        minutes: t("timePicker.minutes"),
+                        seconds: t("timePicker.seconds"),
+                        meridiem: t("timePicker.meridiem"),
+                        cancel: t("timePicker.cancel"),
+                        ok: t("timePicker.ok"),
+                        minTime: t("timePicker.minTime"),
+                        maxTime: t("timePicker.maxTime"),
+                        shouldDisableTime: t("timePicker.shouldDisableTime"),
+                      },
+                      snapHourToZero: true,
+                    }}
+                  >
+                    <TimePicker
+                      className="min-w-0 [&>div]:min-w-0"
+                      label={t("scheduleGeneration.from")}
+                      ampm={ampm}
+                      timeSteps={{ minutes: 1 }}
+                      value={start}
+                      onChange={setStart}
+                    />
+                    <TimePicker
+                      className="min-w-0 [&>div]:min-w-0"
+                      label={t("scheduleGeneration.to")}
+                      ampm={ampm}
+                      timeSteps={{ minutes: 1 }}
+                      value={end}
+                      onChange={setEnd}
+                    />
+                  </TimePickerSettings.Provider>
                   <div className="col-span-2 flex flex-wrap items-center justify-between gap-3">
                     <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
                       <Checkbox

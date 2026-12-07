@@ -1,4 +1,5 @@
 "use client";
+import { useTimePickerSettings } from "./time-picker-settings";
 
 import { ClockIcon, XIcon } from "lucide-react";
 import * as React from "react";
@@ -13,7 +14,6 @@ import {
   getTimeValidationError,
   pad2,
   referenceDate,
-  timeErrorMessage,
   toHours12,
   type Meridiem,
   type TimeValidationError,
@@ -80,6 +80,7 @@ function TimeField({
   openButton,
   className,
 }: TimeFieldProps) {
+  const { labels, snapHourToZero } = useTimePickerSettings();
   const generatedId = React.useId();
   const id = idProp ?? generatedId;
   const descriptionId = `${id}-description`;
@@ -133,7 +134,11 @@ function TimeField({
   const invalid =
     error === true || typeof error === "string" || validationError != null;
   const errorText =
-    typeof error === "string" ? error : timeErrorMessage(validationError);
+    typeof error === "string"
+      ? error
+      : validationError
+        ? labels[validationError]
+        : null;
   const describedBy = [
     description ? descriptionId : null,
     errorText ? errorId : null,
@@ -146,7 +151,9 @@ function TimeField({
       ? Math.min(12, Math.max(1, nextHours))
       : Math.min(23, Math.max(0, nextHours));
     const clockHours = ampm ? clamped % 12 : clamped;
-    setValue(applyHours(date, clockHours, ampm, meridiem ?? "am"));
+    setValue(
+      applyHours(date, clockHours, ampm, meridiem ?? "am", snapHourToZero),
+    );
   };
 
   const focusSection = (next: Section | undefined) => {
@@ -272,7 +279,7 @@ function TimeField({
       <div
         id={id}
         role="group"
-        aria-label={label ? undefined : (ariaLabel ?? "Time")}
+        aria-label={label ? undefined : (ariaLabel ?? labels.time)}
         aria-describedby={describedBy || undefined}
         aria-invalid={invalid || undefined}
         aria-disabled={disabled || undefined}
@@ -297,7 +304,7 @@ function TimeField({
               }}
               disabled={disabled}
               id={`${id}-hours`}
-              label="Hours"
+              label={labels.hours}
               max={ampm ? 12 : 23}
               min={ampm ? 1 : 0}
               now={hours}
@@ -322,7 +329,7 @@ function TimeField({
               }}
               disabled={disabled}
               id={`${id}-minutes`}
-              label="Minutes"
+              label={labels.minutes}
               max={59}
               min={0}
               now={minutes}
@@ -350,7 +357,7 @@ function TimeField({
               }}
               disabled={disabled}
               id={`${id}-seconds`}
-              label="Seconds"
+              label={labels.seconds}
               max={59}
               min={0}
               now={seconds}
@@ -375,7 +382,7 @@ function TimeField({
               className="ml-1.5"
               disabled={disabled}
               id={`${id}-meridiem`}
-              label="Meridiem"
+              label={labels.meridiem}
               max={1}
               min={0}
               now={meridiem == null ? null : meridiem === "pm" ? 1 : 0}
@@ -396,7 +403,7 @@ function TimeField({
         {showClear ? (
           <button
             type="button"
-            aria-label="Clear time"
+            aria-label={labels.clearTime}
             className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => {
               setValue(null);
@@ -413,7 +420,7 @@ function TimeField({
               disabled={disabled}
               aria-expanded={open}
               aria-haspopup="dialog"
-              aria-label="Choose time"
+              aria-label={labels.chooseTime}
               className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => onOpen()}
             >
