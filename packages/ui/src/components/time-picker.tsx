@@ -78,6 +78,16 @@ function fieldChrome(props: FieldChrome) {
   };
 }
 
+function useTimeDraft(current: Date | null, open: boolean) {
+  const [draft, setDraft] = React.useState(current);
+  const [source, setSource] = React.useState({ current, open });
+  if (source.current !== current || source.open !== open) {
+    setSource({ current, open });
+    if (open) setDraft(current);
+  }
+  return [draft, setDraft] as const;
+}
+
 function useControllableTime({
   value,
   defaultValue = null,
@@ -160,12 +170,8 @@ function DesktopTimePicker({
     if (openProp === undefined) setUncontrolledOpen(next);
     onOpenChange?.(next);
   };
-  const [draft, setDraft] = React.useState<Date | null>(current);
+  const [draft, setDraft] = useTimeDraft(current, open);
   const fieldRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (open) setDraft(current);
-  }, [current, open]);
 
   const handleOpenChange = (next: boolean, details?: { reason?: string }) => {
     if (!next) {
@@ -331,11 +337,7 @@ function MobileTimePicker({
     if (openProp === undefined) setUncontrolledOpen(next);
     onOpenChange?.(next);
   };
-  const [draft, setDraft] = React.useState<Date | null>(current);
-
-  React.useEffect(() => {
-    if (open) setDraft(current);
-  }, [current, open]);
+  const [draft, setDraft] = useTimeDraft(current, open);
 
   const handleOpenChange = (next: boolean) => {
     if (!next) setDraft(current);

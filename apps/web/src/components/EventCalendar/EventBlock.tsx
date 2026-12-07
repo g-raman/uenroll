@@ -52,7 +52,7 @@ export function CalendarItemCard({
         <span className="font-semibold">{title}</span>
         {detail && (
           <>
-             <span className="font-normal">{detail}</span>
+            &nbsp;<span className="font-normal">{detail}</span>
           </>
         )}
       </p>

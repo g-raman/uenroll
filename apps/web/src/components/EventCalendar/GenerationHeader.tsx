@@ -86,14 +86,12 @@ export function GenerationHeader({
     if (!isGenerationMode) return;
     if (!ready) {
       setSchedules([]);
-      setLoading(false);
       return;
     }
 
-    setLoading(true);
-
     let worker: Worker | undefined;
     const timer = window.setTimeout(() => {
+      setLoading(true);
       const courses = [];
       for (const course of filterCoursesWithVirutalSessions(getCourses())) {
         const eligible = filterCourseByProfessor(
@@ -197,7 +195,7 @@ export function GenerationHeader({
           }`}
         >
           <div
-            aria-busy={loading || pending}
+            aria-busy={(ready && loading) || pending}
             className="grid h-11 w-52 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-stretch overflow-hidden rounded-md border bg-background shadow-sm sm:w-64"
           >
             <Button

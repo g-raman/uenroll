@@ -345,14 +345,6 @@ function ClockFace({
   const isMoving = React.useRef(false);
   const pointerIdRef = React.useRef<number | null>(null);
   const removeListeners = React.useRef<(() => void) | undefined>(undefined);
-  const previousType = React.useRef<TimeView | null>(null);
-  const animated =
-    previousType.current !== null && previousType.current !== view;
-
-  React.useEffect(() => {
-    previousType.current = view;
-  }, [view]);
-
   React.useEffect(() => {
     if (autoFocus) listRef.current?.focus();
   }, [autoFocus]);
@@ -479,11 +471,7 @@ function ClockFace({
           />
           <div
             aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute bottom-1/2 left-[calc(50%-1px)] w-0.5 origin-bottom bg-primary",
-              animated &&
-                "motion-safe:transition-[transform,height] motion-safe:duration-200",
-            )}
+            className="pointer-events-none absolute bottom-1/2 left-[calc(50%-1px)] w-0.5 origin-bottom bg-primary motion-safe:transition-[transform,height] motion-safe:duration-150"
             style={{ height: pointerHeight, transform: `rotateZ(${angle}deg)` }}
           >
             <div
