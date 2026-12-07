@@ -11,6 +11,7 @@ import type { ColouredCourse } from "@/types/Types";
 import { Checkbox } from "@repo/ui/components/checkbox";
 import { Button } from "@repo/ui/components/button";
 import { TimePicker } from "@repo/ui/components/time-picker";
+import { formatTime as formatCalendarTime } from "./dateUtils";
 import { formatTime } from "@repo/ui/components/time-picker-utils";
 import {
   Popover,
@@ -54,6 +55,14 @@ export function TimeBlockFilter({
     weekday: "long",
     timeZone: "UTC",
   });
+  const [ampm, setAmpm] = useState(true);
+  const displayTime = (time: string) =>
+    ampm
+      ? formatCalendarTime({
+          hour: Number(time.slice(0, 2)),
+          minute: Number(time.slice(3)),
+        })
+      : time;
   const [addingBlock, setAddingBlock] = useState(false);
   const [day, setDay] = useState("all");
   const dayLabel = (value: string) =>
@@ -131,12 +140,12 @@ export function TimeBlockFilter({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="max-h-[min(85dvh,var(--available-height))] w-80 max-w-[calc(100vw-1rem)] overflow-hidden"
+        className="max-h-[min(85dvh,var(--available-height))] w-[25rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-4 sm:p-5"
       >
         <PopoverTitle className="sr-only">
           {t("scheduleGeneration.filters")}
         </PopoverTitle>
-        <Tabs.Root defaultValue="times" className="flex min-h-0 flex-col gap-3">
+        <Tabs.Root defaultValue="times" className="flex min-h-0 flex-col gap-5">
           <Tabs.List
             aria-label={t("scheduleGeneration.filters")}
             className="grid h-9 shrink-0 grid-cols-2 divide-x divide-input overflow-hidden rounded-lg border border-input bg-background shadow-xs dark:bg-input/32"
@@ -156,10 +165,10 @@ export function TimeBlockFilter({
             ))}
           </Tabs.List>
           <Tabs.Panel value="times" className="min-h-0 overflow-y-auto">
-            <div className="grid gap-3">
+            <div className="grid gap-4">
               {addingBlock || !blocks.length ? (
                 <form
-                  className="grid grid-cols-2 gap-3"
+                  className="grid grid-cols-2 gap-x-3 gap-y-4"
                   onSubmit={event => {
                     event.preventDefault();
                     if (!canAdd) return;
@@ -170,7 +179,7 @@ export function TimeBlockFilter({
                   }}
                 >
                   <fieldset className="col-span-2 min-w-0">
-                    <legend className="mb-1">
+                    <legend className="mb-1.5 text-sm font-medium">
                       {t("scheduleGeneration.day")}
                     </legend>
                     <ToggleGroup
@@ -216,7 +225,7 @@ export function TimeBlockFilter({
                   <TimePicker
                     className="min-w-0 [&>div]:min-w-0"
                     label={t("scheduleGeneration.from")}
-                    ampm={false}
+                    ampm={ampm}
                     timeSteps={{ minutes: 1 }}
                     value={start}
                     onChange={setStart}
@@ -224,18 +233,27 @@ export function TimeBlockFilter({
                   <TimePicker
                     className="min-w-0 [&>div]:min-w-0"
                     label={t("scheduleGeneration.to")}
-                    ampm={false}
+                    ampm={ampm}
                     timeSteps={{ minutes: 1 }}
                     value={end}
                     onChange={setEnd}
                   />
-                  <Button
-                    className="col-span-2"
-                    type="submit"
-                    disabled={!canAdd}
-                  >
-                    {t("scheduleGeneration.addBlock")}
-                  </Button>
+                  <div className="col-span-2 flex flex-wrap items-center justify-between gap-3">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                      <Checkbox
+                        checked={!ampm}
+                        onCheckedChange={checked => setAmpm(!checked)}
+                      />
+                      {t("scheduleGeneration.use24Hour")}
+                    </label>
+                    <Button
+                      className="ml-auto"
+                      type="submit"
+                      disabled={!canAdd}
+                    >
+                      {t("scheduleGeneration.addBlock")}
+                    </Button>
+                  </div>
                 </form>
               ) : (
                 <Button variant="outline" onClick={() => setAddingBlock(true)}>
@@ -243,20 +261,25 @@ export function TimeBlockFilter({
                 </Button>
               )}
               {blocks.length > 0 && (
-                <ul className="max-h-40 divide-y overflow-y-auto">
+                <ul className="grid max-h-40 gap-2 overflow-y-auto border-t pt-4">
                   {blocks.map(block => (
                     <li
                       key={block.day + block.from + block.to}
-                      className="flex items-center justify-between"
+                      className="flex items-center gap-3 rounded-lg border border-input bg-background py-1 pr-1.5 pl-3 dark:bg-input/32"
                     >
-                      <span>
-                        {dayLabel(block.day)} · {block.from} – {block.to}
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                        {dayLabel(block.day)}
+                      </span>
+                      <span className="text-sm tabular-nums">
+                        {displayTime(block.from)} – {displayTime(block.to)}
                       </span>
                       <Button
-                        size="icon"
+                        size="icon-sm"
+                        className="ml-auto text-muted-foreground hover:text-foreground"
                         variant="ghost"
                         aria-label={t("scheduleGeneration.removeBlock", {
-                          ...block,
+                          from: displayTime(block.from),
+                          to: displayTime(block.to),
                           day: dayLabel(block.day),
                         })}
                         onClick={() =>

@@ -19,6 +19,7 @@
     "professors": "Professors",
     "blocked": "Blocked",
     "calendarBlock": "Blocked · {{from}}–{{to}}",
+    "use24Hour": "Use 24-hour time",
     "blockedTimes": "Blocked times",
     "from": "From",
     "to": "To",

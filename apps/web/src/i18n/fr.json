@@ -19,6 +19,7 @@
     "professors": "Professeurs",
     "blocked": "Bloqué",
     "calendarBlock": "Bloqué · {{from}}–{{to}}",
+    "use24Hour": "Utiliser le format 24 heures",
     "blockedTimes": "Plages bloquées",
     "from": "De",
     "to": "À",
