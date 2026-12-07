@@ -22,12 +22,22 @@ import { useScreenSize } from "@/hooks/useScreenSize";
 import { useCalendarNavigation } from "@/hooks/useCalendarNavigation";
 import { useHideWeekends } from "@/stores/modeStore";
 
-export function EventCalendar({ events, config }: EventCalendarProps) {
+export function EventCalendar({
+  events,
+  config,
+  blocks = [],
+}: EventCalendarProps) {
   const {
     termStart,
     timezone = DEFAULT_TIMEZONE,
-    dayStartHour = DEFAULT_DAY_START,
-    dayEndHour = DEFAULT_DAY_END,
+    dayStartHour = Math.min(
+      DEFAULT_DAY_START,
+      ...blocks.map(block => Number(block.from.slice(0, 2))),
+    ),
+    dayEndHour = Math.max(
+      DEFAULT_DAY_END,
+      ...blocks.map(block => Number(block.to.slice(0, 2))),
+    ),
     hourHeight = DEFAULT_HOUR_HEIGHT,
     showCurrentTime = true,
     initialDate,
@@ -89,6 +99,7 @@ export function EventCalendar({ events, config }: EventCalendarProps) {
   const gridHeight = totalHours * hourHeight + paddingHeight;
 
   const dayColumnProps = {
+    blocks,
     hourHeight,
     gridHeight,
     paddingHeight,

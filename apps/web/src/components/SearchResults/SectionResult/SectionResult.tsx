@@ -20,7 +20,7 @@ export const SectionResult: React.FC<SectionResultProps> = ({
 
   return (
     <>
-      <AccordionTrigger className="cursor-pointer rounded-none bg-slate-200 p-2 font-normal dark:bg-neutral-200 dark:text-black">
+      <AccordionTrigger className="cursor-pointer rounded-none bg-slate-200 p-2 font-normal text-black dark:bg-neutral-200">
         <span>Section {section}</span>
       </AccordionTrigger>
 

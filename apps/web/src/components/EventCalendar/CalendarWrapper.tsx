@@ -1,6 +1,7 @@
 import "temporal-polyfill/global";
 
-import { useMemo } from "react";
+import type { TimeBlock } from "./types";
+import { useMemo, useState } from "react";
 import { Temporal } from "temporal-polyfill";
 import { useTermParam } from "@/hooks/useTermParam";
 import { useCourseQueries } from "@/hooks/useCourseQueries";
@@ -26,6 +27,7 @@ function isKnownTerm(term: string): term is keyof typeof TERM_START_DATES {
 }
 
 export function CalendarWrapper() {
+  const [blocks, setBlocks] = useState<TimeBlock[]>([]);
   const [selectedTerm] = useTermParam();
   const [data] = useDataParam();
   const courseCodes = Object.keys(data ? data : {});
@@ -91,7 +93,7 @@ export function CalendarWrapper() {
       data-nosnippet=""
       className="flex flex-col gap-2 bg-black md:h-full md:gap-4"
     >
-      <GenerationHeader />
+      <GenerationHeader blocks={blocks} setBlocks={setBlocks} />
       <div className="overflow-hidden rounded-t-md md:h-full">
         <EventCalendar
           key={
@@ -99,6 +101,7 @@ export function CalendarWrapper() {
               ? `generated-${selectedTerm}-${schedules.length > 0 ? "ready" : "empty"}`
               : (initialDate?.toString() ?? "default")
           }
+          blocks={isGenerationMode ? blocks : undefined}
           events={events}
           config={{ initialDate, termStart }}
         />
