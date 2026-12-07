@@ -21,6 +21,7 @@
     "shouldDisableTime": "Cette heure est indisponible."
   },
   "scheduleGeneration": {
+    "noFilterMatches": "Aucun horaire ne correspond à ces filtres.",
     "hour": "Heure",
     "minute": "Minute",
     "day": "Jour",

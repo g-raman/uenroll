@@ -16,7 +16,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { useMode } from "@/stores/modeStore";
-import { ChangeEvent, useEffect, useEffectEvent, useState } from "react";
+import {
+  ChangeEvent,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import {
   filterCoursesWithVirutalSessions,
   sortCoursesByNumSubSections,
@@ -39,6 +45,7 @@ export function GenerationHeader({
   const [excludedProfessors, setExcludedProfessors] = useState<
     Record<string, string[]>
   >({});
+  const filterChanged = useRef(false);
   const [loading, setLoading] = useState(false);
   const { t } = useTranslation();
 
@@ -78,6 +85,13 @@ export function GenerationHeader({
   const getCourses = useEffectEvent(() =>
     courseQueries.filter(query => query.isSuccess).map(query => query.data),
   );
+  const finishFilterChange = useEffectEvent((empty: boolean) => {
+    if (filterChanged.current && empty)
+      toast.info(t("scheduleGeneration.noFilterMatches"), {
+        id: "no-filter-matches",
+      });
+    filterChanged.current = false;
+  });
   const reportFailure = useEffectEvent(() =>
     toast.error(t("scheduleGeneration.error")),
   );
@@ -99,6 +113,7 @@ export function GenerationHeader({
           excludedProfessors[course.courseCode],
         );
         if (!eligible) {
+          finishFilterChange(true);
           setSchedules([]);
           setLoading(false);
           return;
@@ -113,9 +128,11 @@ export function GenerationHeader({
       worker.onmessage = ({ data }) => {
         setLoading(false);
         setSchedules(data.ok && data.result[0]?.length ? data.result : []);
+        finishFilterChange(data.ok && !data.result[0]?.length);
         if (!data.ok) reportFailure();
       };
       worker.onerror = () => {
+        finishFilterChange(false);
         setSchedules([]);
         setLoading(false);
         reportFailure();
@@ -247,12 +264,16 @@ export function GenerationHeader({
           {isGenerationMode && (
             <TimeBlockFilter
               blocks={blocks}
-              onChange={setBlocks}
+              onChange={next => {
+                filterChanged.current = true;
+                setBlocks(next);
+              }}
               courses={courseQueries.flatMap(query =>
                 query.data ? [query.data] : [],
               )}
               excludedProfessors={excludedProfessors}
-              onProfessorChange={(code, name, checked) =>
+              onProfessorChange={(code, name, checked) => {
+                filterChanged.current = true;
                 setExcludedProfessors(previous => {
                   const names = previous[code] ?? [];
                   return {
@@ -261,8 +282,8 @@ export function GenerationHeader({
                       ? names.filter(item => item !== name)
                       : [...names, name],
                   };
-                })
-              }
+                });
+              }}
             />
           )}
         </div>

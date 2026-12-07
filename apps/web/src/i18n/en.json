@@ -21,6 +21,7 @@
     "shouldDisableTime": "That time is not available."
   },
   "scheduleGeneration": {
+    "noFilterMatches": "No schedules match these filters.",
     "hour": "Hour",
     "minute": "Minute",
     "day": "Day",
