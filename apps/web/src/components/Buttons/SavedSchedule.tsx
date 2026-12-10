@@ -28,7 +28,11 @@ import {
   DropdownMenuTrigger,
 } from "@repo/ui/components/dropdown-menu";
 import { Skeleton } from "@repo/ui/components/skeleton";
-import { InputGroup, InputGroupInput } from "@repo/ui/components/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@repo/ui/components/input-group";
 import { Button } from "@repo/ui/components/button";
 import {
   Tooltip,
@@ -36,7 +40,14 @@ import {
   TooltipTrigger,
 } from "@repo/ui/components/tooltip";
 import moment from "moment";
-import { ChevronDown, Info, RefreshCw, Star, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  Info,
+  Pencil,
+  RefreshCw,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -418,11 +429,16 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
         ) : (
           <InputGroup className="h-10 flex-1 @min-[56rem]/calendar:w-56 @min-[56rem]/calendar:flex-initial">
             {saved && (
-              <ScheduleNameInput
-                key={hash}
-                name={scheduleName(saved)}
-                onRename={rename}
-              />
+              <>
+                <InputGroupAddon className="z-10 h-full w-8 shrink-0 justify-center border-r border-input pl-0">
+                  <Pencil aria-hidden="true" />
+                </InputGroupAddon>
+                <ScheduleNameInput
+                  key={hash}
+                  name={scheduleName(saved)}
+                  onRename={rename}
+                />
+              </>
             )}
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -431,14 +447,28 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
                   <Button
                     variant="ghost"
                     size="lg"
-                    className={`absolute -inset-px h-auto px-2.5 font-normal ${saved ? "justify-end" : "justify-between"}`}
+                    className="absolute -inset-px h-auto justify-end gap-0 px-0 font-normal"
                   />
                 }
               >
                 {!saved && (
-                  <span className="truncate">{t("savedSchedule.open")}</span>
+                  <>
+                    <span className="flex w-8 shrink-0 items-center justify-center self-stretch border-r border-input">
+                      <Pencil
+                        className="size-4 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span className="flex min-w-0 flex-1 items-center self-stretch border-r border-input px-1.5">
+                      <span className="truncate">
+                        {t("savedSchedule.open")}
+                      </span>
+                    </span>
+                  </>
                 )}
-                <ChevronDown className="size-4 text-muted-foreground" />
+                <span className="flex w-8 shrink-0 justify-center">
+                  <ChevronDown className="size-4 text-muted-foreground" />
+                </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-0">
                 {savedEntries.length === 0 && (
@@ -457,6 +487,7 @@ export function SavedSchedule({ children }: { children: React.ReactNode }) {
                       aria-current={id === hash ? "true" : undefined}
                       onClick={() => open(id)}
                     >
+                      <Pencil aria-hidden="true" />
                       <span className="truncate">{scheduleName(snapshot)}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
