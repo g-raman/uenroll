@@ -2,6 +2,8 @@ import {
   boolean,
   date,
   foreignKey,
+  integer,
+  real,
   pgPolicy,
   pgTable,
   primaryKey,
@@ -137,3 +139,15 @@ export const sessionsRelations = relations(sessionsTable, ({ one }) => ({
     ],
   }),
 }));
+
+export const professorRatingsTable = pgTable(
+  "professor_ratings",
+  {
+    profileId: integer().primaryKey(),
+    name: text().notNull(),
+    averageScore: real(),
+    ratingCount: integer().notNull(),
+    refreshStartedAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  () => [readPolicy],
+).enableRLS();

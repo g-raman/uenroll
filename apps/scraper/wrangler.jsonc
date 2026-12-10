@@ -9,7 +9,7 @@
     "dev": {
       "name": "uenroll-scraper-dev",
       // Cron trigger: Every 4 days at 9 AM EST (14:00 UTC)
-      "triggers": { "crons": ["0 14 */4 * *"] },
+      "triggers": { "crons": ["0 14 */4 * *", "0 10 * * *"] },
       // Hyperdrive database connection for dev
       "hyperdrive": [
         {
@@ -19,6 +19,11 @@
         },
       ],
       "workflows": [
+        {
+          "name": "professor-ratings-dev",
+          "binding": "PROFESSOR_RATINGS_WORKFLOW",
+          "class_name": "ProfessorRatingsWorkflow",
+        },
         {
           "name": "orchestrator-workflow-dev",
           "binding": "ORCHESTRATOR_WORKFLOW",
@@ -44,7 +49,7 @@
     "prod": {
       "name": "uenroll-scraper",
       // Cron trigger: Every day at 8 AM EST (13:00 UTC)
-      "triggers": { "crons": ["0 13 * * *"] },
+      "triggers": { "crons": ["0 13 * * *", "0 10 * * *"] },
       "hyperdrive": [
         {
           "binding": "HYPERDRIVE",
@@ -52,6 +57,11 @@
         },
       ],
       "workflows": [
+        {
+          "name": "professor-ratings",
+          "binding": "PROFESSOR_RATINGS_WORKFLOW",
+          "class_name": "ProfessorRatingsWorkflow",
+        },
         {
           "name": "orchestrator-workflow",
           "binding": "ORCHESTRATOR_WORKFLOW",
