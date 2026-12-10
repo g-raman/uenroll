@@ -138,3 +138,17 @@ Install version 18. We're gonna use the `psql` utility to dump the contents of t
 ```bash
 psql 'postgresql://postgres:postgres@localhost:5432/postgres' < seed.sql
 ```
+
+## Production scraper rollout
+
+Pull requests run CI validation. After CI passes for a push to `main`, GitHub Actions applies pending Drizzle migrations and then deploys the `uenroll-scraper` Worker using Wrangler's `prod` environment. One rollout holds the lock across both steps. When a queued run acquires the lock, it skips production changes if its commit has been superseded.
+
+In GitHub **Settings → Environments → Production**, allow deployments from `main` and configure these environment secrets.
+
+| Secret                  | Required value                                                                                                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`          | Production Postgres connection URL reachable from the GitHub runner, with privileges to apply the migrations and maintain Drizzle's migration journal. Use the same database as the scraper's production Hyperdrive binding. |
+| `CLOUDFLARE_ACCOUNT_ID` | ID of the Cloudflare account that owns the production Worker and its bindings.                                                                                                                                               |
+| `CLOUDFLARE_API_TOKEN`  | Token scoped to that account with permission to deploy the Worker, its cron triggers and Workflows, and use the configured Hyperdrive binding.                                                                               |
+
+If a migration fails, deployment stops. Correct the cause and use **Actions → CI → Re-run failed jobs** on the current `main` push. If only deployment failed, the same retry checks the migration journal, skips already-applied migrations and retries Wrangler. If the fix requires a code change, merge it to start a new rollout. Keep migrations compatible with the running Worker because the database can advance before a deployment succeeds.
