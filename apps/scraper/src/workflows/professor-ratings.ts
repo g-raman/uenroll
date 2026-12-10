@@ -20,7 +20,11 @@ export class ProfessorRatingsWorkflow extends WorkflowEntrypoint<Env, void> {
       const page = await step.do(
         `professors-page-${cursors.size + 1}`,
         defaultConfig,
-        () => fetchProfessorRatings(cursor),
+        async () => {
+          const result = await fetchProfessorRatings(cursor);
+          if (result.isErr()) throw result.error;
+          return result.value;
+        },
       );
       expectedCount ??= page.resultCount;
       if (expectedCount !== page.resultCount)

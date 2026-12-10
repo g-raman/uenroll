@@ -12,6 +12,15 @@ concurrency:
 jobs:
   ci-tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
@@ -47,3 +56,8 @@ jobs:
 
       - name: Check Types
         run: bun run check-types
+
+      - name: Test professor ratings snapshot publication
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: bun test packages/db/tests/professor-ratings.test.ts

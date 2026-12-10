@@ -1,3 +1,4 @@
+import { ResultAsync } from "neverthrow";
 import { z } from "zod";
 
 const query = `query TeacherSearchPaginationQuery($count: Int!, $cursor: String, $query: TeacherSearchQuery!) {
@@ -38,37 +39,40 @@ const responseSchema = z.object({
   data: z.object({ search: z.object({ teachers: teachersSchema }) }),
 });
 
-export async function fetchProfessorRatings(cursor: string | null) {
-  const response = await fetch("https://www.ratemyprofessors.com/graphql", {
-    method: "POST",
-    signal: AbortSignal.timeout(30_000),
-    headers: {
-      "Content-Type": "application/json",
-      "User-Agent": "uEnroll-scraper/1.0",
-    },
-    body: JSON.stringify({
-      query,
-      variables: {
-        count: 1000,
-        cursor,
-        query: { text: "", schoolID: btoa("School-1452"), fallback: false },
+export const fetchProfessorRatings = ResultAsync.fromThrowable(
+  async (cursor: string | null) => {
+    const response = await fetch("https://www.ratemyprofessors.com/graphql", {
+      method: "POST",
+      signal: AbortSignal.timeout(30_000),
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "uEnroll-scraper/1.0",
       },
-    }),
-  });
-  if (!response.ok)
-    throw new Error(`RateMyProfessors returned HTTP ${response.status}`);
-  const { data } = responseSchema.parse(await response.json());
-  const { edges, pageInfo, resultCount } = data.search.teachers;
-  if (pageInfo.hasNextPage && !pageInfo.endCursor)
-    throw new Error("Missing next professor cursor");
-  return {
-    ratings: edges.map(({ node }) => ({
-      profileId: node.legacyId,
-      name: `${node.firstName} ${node.lastName}`.trim().replace(/\s+/g, " "),
-      averageScore: node.avgRating,
-      ratingCount: node.numRatings,
-    })),
-    nextCursor: pageInfo.hasNextPage ? pageInfo.endCursor : null,
-    resultCount,
-  };
-}
+      body: JSON.stringify({
+        query,
+        variables: {
+          count: 1000,
+          cursor,
+          query: { text: "", schoolID: btoa("School-1452"), fallback: false },
+        },
+      }),
+    });
+    if (!response.ok)
+      throw new Error(`RateMyProfessors returned HTTP ${response.status}`);
+    const { data } = responseSchema.parse(await response.json());
+    const { edges, pageInfo, resultCount } = data.search.teachers;
+    if (pageInfo.hasNextPage && !pageInfo.endCursor)
+      throw new Error("Missing next professor cursor");
+    return {
+      ratings: edges.map(({ node }) => ({
+        profileId: node.legacyId,
+        name: `${node.firstName} ${node.lastName}`.trim().replace(/\s+/g, " "),
+        averageScore: node.avgRating,
+        ratingCount: node.numRatings,
+      })),
+      nextCursor: pageInfo.hasNextPage ? pageInfo.endCursor : null,
+      resultCount,
+    };
+  },
+  error => (error instanceof Error ? error : new Error(String(error))),
+);
