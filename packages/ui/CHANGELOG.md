@@ -1,5 +1,19 @@
 # @repo/ui
 
+## 1.1.0
+
+### Minor Changes
+
+- [#200](https://github.com/g-raman/uenroll/pull/200) [`6248f0a`](https://github.com/g-raman/uenroll/commit/6248f0acad6cffb959380631193608352f23b99c) Thanks [@g-raman](https://github.com/g-raman)! - Filter generated schedules by blocked times and by professor for each course. Block one weekday or every day, and see each blocked interval on the calendar.
+
+  Add shared time picker components with 12-hour and 24-hour entry.
+
+### Patch Changes
+
+- [#190](https://github.com/g-raman/uenroll/pull/190) [`3c46482`](https://github.com/g-raman/uenroll/commit/3c4648278282d775ff06798ba8b35b82ba526db7) Thanks [@g-raman](https://github.com/g-raman)! - Update dependencies to newer minor and patch releases and rebuild the web app’s WebAssembly schedule generator.
+
+- [#194](https://github.com/g-raman/uenroll/pull/194) [`6f683ed`](https://github.com/g-raman/uenroll/commit/6f683ed74700627fd022c709a5d3b1dd434999c7) Thanks [@g-raman](https://github.com/g-raman)! - Use TypeScript 7.0.2 for workspace type checks and tsup 9.0.0 for package builds.
+
 ## 1.0.2
 
 ### Patch Changes
