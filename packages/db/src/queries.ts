@@ -16,6 +16,7 @@ import {
   courseComponentsTable,
   coursesTable,
   sessionsTable,
+  professorRatingsTable,
 } from "./schema.js";
 import type {
   CourseComponentInsert,
@@ -28,6 +29,7 @@ import type {
   SubjectInsert,
   Term,
   TermInsert,
+  ProfessorRating,
 } from "./types.js";
 import { err, ok, Result, ResultAsync } from "neverthrow";
 
@@ -399,3 +401,37 @@ export const processCourse = (course: GetCourseResult) => {
     return ok(parsed);
   });
 };
+
+export function replaceProfessorRatings(
+  ratings: ProfessorRating[],
+  refreshStartedAt: Date,
+  database: Database = defaultDb,
+) {
+  return ResultAsync.fromPromise(
+    database.transaction(async tx => {
+      if (!ratings.length) throw new Error("Empty professor ratings snapshot");
+      // Serialize publishers while allowing readers to see the previous snapshot.
+      await tx.execute(
+        sql`LOCK TABLE ${professorRatingsTable} IN SHARE ROW EXCLUSIVE MODE`,
+      );
+      const [current] = await tx
+        .select({ startedAt: professorRatingsTable.refreshStartedAt })
+        .from(professorRatingsTable)
+        .limit(1);
+      if (current && current.startedAt >= refreshStartedAt) return false;
+
+      await tx.delete(professorRatingsTable);
+      for (let i = 0; i < ratings.length; i += 500) {
+        await tx
+          .insert(professorRatingsTable)
+          .values(
+            ratings
+              .slice(i, i + 500)
+              .map(rating => ({ ...rating, refreshStartedAt })),
+          );
+      }
+      return true;
+    }),
+    error => new Error(`Failed to publish professor ratings: ${error}`),
+  );
+}

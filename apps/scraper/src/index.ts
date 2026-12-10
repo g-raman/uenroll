@@ -1,3 +1,4 @@
+export { ProfessorRatingsWorkflow } from "./workflows/professor-ratings.js";
 export { OrchestratorWorkflow } from "./workflows/orchestrator.js";
 export { TermsAndSubjectsScraperWorkflow } from "./workflows/terms-and-subjects-scraper.js";
 export { TermOrchestratorWorkflow } from "./workflows/term-orchestrator.js";
@@ -12,6 +13,13 @@ export default {
     const startTime = new Date(controller.scheduledTime).toISOString();
 
     console.log(`Cron triggered at ${startTime}`);
+
+    if (controller.cron === "0 10 * * *") {
+      await env.PROFESSOR_RATINGS_WORKFLOW.create({
+        id: `professor-ratings-${controller.scheduledTime}`,
+      });
+      return;
+    }
 
     try {
       const instance = await env.ORCHESTRATOR_WORKFLOW.create();

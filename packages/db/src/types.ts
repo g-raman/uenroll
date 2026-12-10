@@ -6,6 +6,7 @@ import {
   sessionsTable,
   type availableSubjectsTable,
   type availableTermsTable,
+  type professorRatingsTable,
 } from "./schema.js";
 
 export type Term = Omit<typeof availableTermsTable.$inferSelect, "isDeleted">;
@@ -54,3 +55,8 @@ export type GetCourseResultOkValue = Exclude<
 export type CourseSearchResult =
   ReturnType<typeof processCourse> extends Result<infer T, unknown> ? T : never;
 export type Section = CourseSearchResult["sections"][string][number];
+
+export type ProfessorRating = Omit<
+  typeof professorRatingsTable.$inferSelect,
+  "refreshStartedAt"
+>;
