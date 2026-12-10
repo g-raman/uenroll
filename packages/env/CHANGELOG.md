@@ -1,5 +1,15 @@
 # @repo/env
 
+## 0.5.1
+
+### Patch Changes
+
+- [#196](https://github.com/g-raman/uenroll/pull/196) [`4a01417`](https://github.com/g-raman/uenroll/commit/4a01417a98de3dabebd12254e80dcff9e340e243) Thanks [@g-raman](https://github.com/g-raman)! - Route browser analytics through the managed PostHog proxy at `a.uenroll.ca` and remove the `VITE_POSTHOG_HOST` configuration requirement.
+
+- [#190](https://github.com/g-raman/uenroll/pull/190) [`3c46482`](https://github.com/g-raman/uenroll/commit/3c4648278282d775ff06798ba8b35b82ba526db7) Thanks [@g-raman](https://github.com/g-raman)! - Update dependencies to newer minor and patch releases and rebuild the web app’s WebAssembly schedule generator.
+
+- [#194](https://github.com/g-raman/uenroll/pull/194) [`6f683ed`](https://github.com/g-raman/uenroll/commit/6f683ed74700627fd022c709a5d3b1dd434999c7) Thanks [@g-raman](https://github.com/g-raman)! - Use TypeScript 7.0.2 for workspace type checks and tsup 9.0.0 for package builds.
+
 ## 0.5.0
 
 ### Minor Changes

@@ -1,5 +1,19 @@
 # scraper
 
+## 2.1.0
+
+### Minor Changes
+
+- [#202](https://github.com/g-raman/uenroll/pull/202) [`83787b4`](https://github.com/g-raman/uenroll/commit/83787b4e090d7d0d7b94dbf41d39515d05bfe3bc) Thanks [@g-raman](https://github.com/g-raman)! - Refresh uOttawa professor rating summaries from RateMyProfessors daily.
+
+### Patch Changes
+
+- [#190](https://github.com/g-raman/uenroll/pull/190) [`3c46482`](https://github.com/g-raman/uenroll/commit/3c4648278282d775ff06798ba8b35b82ba526db7) Thanks [@g-raman](https://github.com/g-raman)! - Update dependencies to newer minor and patch releases and rebuild the web app’s WebAssembly schedule generator.
+
+- [#191](https://github.com/g-raman/uenroll/pull/191) [`85d5bdf`](https://github.com/g-raman/uenroll/commit/85d5bdfc43981d6b4c266b5eaf08686f04337bd4) Thanks [@g-raman](https://github.com/g-raman)! - Upgrade Postgres.js to 4.2.0 and dotenv to 18.0.10. Preserve the DB package's CommonJS build and support the Postgres.js Worker entry point.
+
+- [#194](https://github.com/g-raman/uenroll/pull/194) [`6f683ed`](https://github.com/g-raman/uenroll/commit/6f683ed74700627fd022c709a5d3b1dd434999c7) Thanks [@g-raman](https://github.com/g-raman)! - Use TypeScript 7.0.2 for workspace type checks and tsup 9.0.0 for package builds.
+
 ## 2.0.3
 
 ### Patch Changes

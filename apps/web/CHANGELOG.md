@@ -1,5 +1,39 @@
 # web
 
+## 3.1.0
+
+### Minor Changes
+
+- [#199](https://github.com/g-raman/uenroll/pull/199) [`4e4ae27`](https://github.com/g-raman/uenroll/commit/4e4ae2769964fb3f89843e8c2313dcce6d2a357f) Thanks [@g-raman](https://github.com/g-raman)! - Save, name, reopen, and refresh manual or generated schedules in the browser. Refresh checks for unavailable terms and asks before removing missing courses. Auto-build now updates schedules as selections change, and calendar controls adapt to the available space.
+
+  Course lookups now exclude courses marked as deleted.
+
+- [#200](https://github.com/g-raman/uenroll/pull/200) [`6248f0a`](https://github.com/g-raman/uenroll/commit/6248f0acad6cffb959380631193608352f23b99c) Thanks [@g-raman](https://github.com/g-raman)! - Filter generated schedules by blocked times and by professor for each course. Block one weekday or every day, and see each blocked interval on the calendar.
+
+  Add shared time picker components with 12-hour and 24-hour entry.
+
+### Patch Changes
+
+- [#196](https://github.com/g-raman/uenroll/pull/196) [`4a01417`](https://github.com/g-raman/uenroll/commit/4a01417a98de3dabebd12254e80dcff9e340e243) Thanks [@g-raman](https://github.com/g-raman)! - Route browser analytics through the managed PostHog proxy at `a.uenroll.ca` and remove the `VITE_POSTHOG_HOST` configuration requirement.
+
+- [#184](https://github.com/g-raman/uenroll/pull/184) [`47a5477`](https://github.com/g-raman/uenroll/commit/47a5477e5d674b4c2d8c3461cfd54fe928f0aa0b) Thanks [@yaselmo](https://github.com/yaselmo)! - Add initial i18n support with English and French translations.
+
+- [#189](https://github.com/g-raman/uenroll/pull/189) [`d1fbdab`](https://github.com/g-raman/uenroll/commit/d1fbdabe817a54e311bc9f78f2a1855e8f4c7f6e) Thanks [@g-raman](https://github.com/g-raman)! - Fix missing VITE_BASE_URL variable in cloudflare types file
+
+- [#197](https://github.com/g-raman/uenroll/pull/197) [`93c4b24`](https://github.com/g-raman/uenroll/commit/93c4b248bf68fbbd3a9f6b5d76dff6ee4308772e) Thanks [@g-raman](https://github.com/g-raman)! - Clarify the homepage description and exclude calendar dates, times, and controls from Google search snippets.
+
+- [#198](https://github.com/g-raman/uenroll/pull/198) [`0dee4a8`](https://github.com/g-raman/uenroll/commit/0dee4a8828c25f09048002802c19de010956f258) Thanks [@g-raman](https://github.com/g-raman)! - Keep the search buttons visible while terms and courses load so the sidebar layout stays stable.
+
+- [#201](https://github.com/g-raman/uenroll/pull/201) [`932826f`](https://github.com/g-raman/uenroll/commit/932826f52e9ec4b971d54a859bfda7fbc3bd37fe) Thanks [@g-raman](https://github.com/g-raman)! - Add pencil icons to saved schedules and separate the editable schedule name from the pencil and dropdown arrow with vertical dividers.
+
+- [#190](https://github.com/g-raman/uenroll/pull/190) [`3c46482`](https://github.com/g-raman/uenroll/commit/3c4648278282d775ff06798ba8b35b82ba526db7) Thanks [@g-raman](https://github.com/g-raman)! - Update dependencies to newer minor and patch releases and rebuild the web app’s WebAssembly schedule generator.
+
+- [#193](https://github.com/g-raman/uenroll/pull/193) [`78f8ae5`](https://github.com/g-raman/uenroll/commit/78f8ae5e6e4b1f7b07e3fa012d048b23f0da9cba) Thanks [@g-raman](https://github.com/g-raman)! - Upgrade i18next to 27.2.11 and react-i18next to 18.0.3.
+
+- [#192](https://github.com/g-raman/uenroll/pull/192) [`0373070`](https://github.com/g-raman/uenroll/commit/0373070a611a6c660422f573c50b9bb1a4e2ee8a) Thanks [@g-raman](https://github.com/g-raman)! - Upgrade `temporal-polyfill` to 1.0.9 and `posthog-node` to 6.7.0.
+
+- [#194](https://github.com/g-raman/uenroll/pull/194) [`6f683ed`](https://github.com/g-raman/uenroll/commit/6f683ed74700627fd022c709a5d3b1dd434999c7) Thanks [@g-raman](https://github.com/g-raman)! - Use TypeScript 7.0.2 for workspace type checks and tsup 9.0.0 for package builds.
+
 ## 3.0.0
 
 ### Major Changes
